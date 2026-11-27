@@ -1,0 +1,14 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- مسار الموجة بلون موحد مميز للتطبيق: brandPink (#E44869) وخلفية شفافة -->
+  <path d="M86 256 H144 L210 380 L292 138 L292 374 H426" 
+        stroke="#E44869" 
+        stroke-width="44" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"/>
+
+  <!-- نقطة البداية بلون موحد -->
+  <circle cx="86" cy="256" r="14" fill="#E44869"/>
+
+  <!-- نقطة النهاية بلون موحد -->
+  <circle cx="426" cy="374" r="14" fill="#E44869"/>
+</svg>

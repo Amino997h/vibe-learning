@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Flow logo mark</title>
+  <desc id="desc">A minimal organic flowing line in pink, representing continuous movement.</desc>
+  <rect width="512" height="512" rx="112" fill="#fff"/>
+  <path d="M82 238 C132 208 169 196 207 213 C244 230 259 283 295 308 C331 333 390 323 430 286 C450 268 465 247 476 224"
+        transform="translate(-8 0)" fill="none" stroke="#E44869" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M82 285 C126 250 161 246 195 267 C229 288 252 329 294 342 C338 355 395 345 438 318"
+        transform="translate(-8 0)" fill="none" stroke="#E44869" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
+</svg>

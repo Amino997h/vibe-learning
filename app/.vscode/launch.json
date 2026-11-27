@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flutter",
+      "request": "launch",
+      "type": "dart"
+    },
+    {
+      "name": "app (Flutter SM A075F)",
+      "request": "launch",
+      "type": "dart"
+    }
+  ]
+}

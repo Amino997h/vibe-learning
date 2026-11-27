@@ -1,0 +1,38 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- التدرج الدقيق لهوية التطبيق: من الوردي الأساسي إلى الوردي الفاتح مع لمسة الأصفر -->
+    <linearGradient id="appBrandGradient" x1="86" y1="256" x2="426" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E44869"/>
+      <stop offset="60%" stop-color="#FF8AA1"/>
+      <stop offset="100%" stop-color="#FFC247"/>
+    </linearGradient>
+
+    <!-- توهج ناعم بلون الهوية brandPink -->
+    <filter id="appGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="14" flood-color="#E44869" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- خلفية الأيقونة: background الأساسي للتطبيق #15121B -->
+  <rect width="512" height="512" rx="120" fill="#15121B"/>
+  
+  <!-- حدود الأيقونة: border الأساسي للتطبيق #342D40 -->
+  <rect x="3" y="3" width="506" height="506" rx="117" stroke="#342D40" stroke-width="6"/>
+
+  <!-- هالة توهج خفيفة في المنتصف من brandPink -->
+  <circle cx="256" cy="256" r="130" fill="#E44869" opacity="0.10"/>
+
+  <!-- مسار الموجة النيونية VL بألوان التطبيق الرسمية 100% -->
+  <path d="M86 256 H144 L210 380 L292 138 L292 374 H426" 
+        stroke="url(#appBrandGradient)" 
+        stroke-width="44" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"
+        filter="url(#appGlow)"/>
+
+  <!-- نقطة البداية بلون brandPink (#E44869) -->
+  <circle cx="86" cy="256" r="14" fill="#E44869"/>
+
+  <!-- نقطة النهاية بلون xpYellow (#FFC247) -->
+  <circle cx="426" cy="374" r="14" fill="#FFC247"/>
+</svg>

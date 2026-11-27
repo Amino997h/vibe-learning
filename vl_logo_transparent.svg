@@ -1,0 +1,23 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- التدرج الدقيق بأكواد ألوان التطبيق الحرفية -->
+    <linearGradient id="appBrandGradientTransparent" x1="86" y1="256" x2="426" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E44869"/>
+      <stop offset="60%" stop-color="#FF8AA1"/>
+      <stop offset="100%" stop-color="#FFC247"/>
+    </linearGradient>
+  </defs>
+
+  <!-- مسار الشعار الشفاف بألوان التطبيق الرسمية -->
+  <path d="M86 256 H144 L210 380 L292 138 L292 374 H426" 
+        stroke="url(#appBrandGradientTransparent)" 
+        stroke-width="44" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"/>
+
+  <!-- نقطة البداية بلون brandPink (#E44869) -->
+  <circle cx="86" cy="256" r="14" fill="#E44869"/>
+
+  <!-- نقطة النهاية بلون xpYellow (#FFC247) -->
+  <circle cx="426" cy="374" r="14" fill="#FFC247"/>
+</svg>
