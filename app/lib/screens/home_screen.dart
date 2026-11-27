@@ -3,7 +3,9 @@ import '../constants/app_constants.dart';
 import '../constants/stations_data.dart';
 import '../services/user_service.dart';
 import '../services/theme_provider.dart';
+import '../services/auth_service.dart';
 import '../widgets/vl_logo_widget.dart';
+import '../widgets/account_sheet.dart';
 import 'language_map_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -158,10 +160,44 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
 
-        // إحصائيات السلسلة و XP وزر تبديل الوضع
+        // إحصائيات السلسلة و XP وزر تبديل الوضع والحساب
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // زر الحساب / تسجيل الدخول السحابي
+            InkWell(
+              onTap: () => AccountSheet.show(context, _loadAllProgress),
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                height: 36,
+                width: 36,
+                decoration: BoxDecoration(
+                  color: palette.cardBg,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: AuthService.instance.isSignedIn ? palette.success : palette.border,
+                    width: 1.5,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: AuthService.instance.isSignedIn && AuthService.instance.currentUser?.photoURL != null
+                    ? ClipOval(
+                        child: Image.network(
+                          AuthService.instance.currentUser!.photoURL!,
+                          width: 32,
+                          height: 32,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    : Icon(
+                        AuthService.instance.isSignedIn ? Icons.cloud_done_rounded : Icons.cloud_queue_rounded,
+                        color: AuthService.instance.isSignedIn ? palette.success : palette.textMuted,
+                        size: 18,
+                      ),
+              ),
+            ),
+            const SizedBox(width: 6),
+
             // زر تبديل الوضع (نهاري / ليلي)
             InkWell(
               onTap: () => themeProvider.toggleTheme(),
@@ -591,7 +627,14 @@ class _HomeScreenState extends State<HomeScreen> {
         : palette.textMuted;
 
     return InkWell(
-      onTap: () => setState(() => _activeNavIndex = index),
+      onTap: () {
+        if (index == 3) {
+          // تبويب حسابي يفتح مباشرة واجهة الحساب السحابي الأنيقة
+          AccountSheet.show(context, _loadAllProgress);
+        } else {
+          setState(() => _activeNavIndex = index);
+        }
+      },
       borderRadius: BorderRadius.circular(16),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

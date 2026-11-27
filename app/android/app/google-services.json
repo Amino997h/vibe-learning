@@ -1,41 +1,41 @@
 {
   "project_info": {
-    "project_number": "256171839420",
-    "project_id": "campus-2fd9e",
-    "storage_bucket": "campus-2fd9e.firebasestorage.app"
+    "project_number": "140898991953",
+    "project_id": "vibe-learning-da771",
+    "storage_bucket": "vibe-learning-da771.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:256171839420:android:4075fc68de569ec750a5b9",
+        "mobilesdk_app_id": "1:140898991953:android:af0d2943e3434cdaa11d70",
         "android_client_info": {
-          "package_name": "com.example.flutter_application_2"
+          "package_name": "com.example.duolingo_app"
         }
       },
       "oauth_client": [
         {
-          "client_id": "256171839420-jevmru1id079gpr0slrku6v9vl1p107o.apps.googleusercontent.com",
+          "client_id": "140898991953-6camnoof7i4p9firohs894c992ndod0n.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.example.flutter_application_2",
+            "package_name": "com.example.duolingo_app",
             "certificate_hash": "921e4837db1048d9c2038e8643a244bdede4aa68"
           }
         },
         {
-          "client_id": "256171839420-0lu8lllcla515lgeuhpmo8tsljf9mc8u.apps.googleusercontent.com",
+          "client_id": "140898991953-03u74v1pv1gpp79h59qna4bualun7e4j.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyATXGcDOYnzPmbn3qI6mhYBxsZymUaLwTU"
+          "current_key": "AIzaSyBrEy4nq-r1MOMmRc_Lkn9laUkSvWGoBP0"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "256171839420-0lu8lllcla515lgeuhpmo8tsljf9mc8u.apps.googleusercontent.com",
+              "client_id": "140898991953-03u74v1pv1gpp79h59qna4bualun7e4j.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

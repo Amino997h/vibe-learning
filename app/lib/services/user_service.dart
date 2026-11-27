@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../constants/app_constants.dart';
 import '../constants/stations_data.dart';
 import '../models/station_model.dart';
+import 'auth_service.dart';
 
 class LanguageProgress {
   final String level; // 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'
@@ -98,7 +100,10 @@ class UserProgressService {
     }
 
     // تحديث المستوى العام تلقائياً للغة بناءً على أبعد محطة مفتوحة
-    await updateLanguageLevelBasedOnStations(languageId);
+    final newLevel = await updateLanguageLevelBasedOnStations(languageId);
+
+    // مزامنة المستوى السحابي مع Firebase إذا كان المستخدم مسجلاً
+    _syncLevelToCloud(languageId, newLevel);
 
     return newlyCompleted;
   }
@@ -221,5 +226,79 @@ class UserProgressService {
     );
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('lang_prog_$languageId', jsonEncode(updated.toJson()));
+  }
+
+  // مزامنة المستوى مع فايربيس
+  static Future<void> _syncLevelToCloud(String languageId, String level) async {
+    if (!AuthService.instance.isSignedIn) return;
+    try {
+      final currentMap = await getAllSavedLevels();
+      currentMap[languageId] = level;
+      await AuthService.instance.saveUserLevels(currentMap);
+    } catch (_) {}
+  }
+
+  // جلب كافة المستويات المحلية لكل اللغات
+  static Future<Map<String, String>> getAllSavedLevels() async {
+    final prefs = await SharedPreferences.getInstance();
+    final Map<String, String> levels = {};
+    for (final lang in AppConstants.languages) {
+      final jsonStr = prefs.getString('lang_prog_${lang.id}');
+      if (jsonStr != null && jsonStr.isNotEmpty) {
+        try {
+          final map = jsonDecode(jsonStr);
+          levels[lang.id] = map['level']?.toString() ?? 'A1';
+        } catch (_) {
+          levels[lang.id] = 'A1';
+        }
+      } else {
+        levels[lang.id] = 'A1';
+      }
+    }
+    return levels;
+  }
+
+  // تطبيق المستويات المسترجعة من السحابة عند تسجيل الدخول
+  // بحيث إذا كان المستوى B1، تبدأ محطات B1 من البداية وتُفتح تلقائياً
+  // عبر اعتبار كافة محطات المستويات السابقة (A1, A2...) مكتملة
+  static Future<void> restoreCloudLevels(Map<String, String> cloudLevels) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    for (final entry in cloudLevels.entries) {
+      final languageId = entry.key;
+      final targetLevel = entry.value;
+
+      final targetIdx = levelOrder.indexOf(targetLevel);
+      if (targetIdx == -1) continue;
+
+      // 1. تحديث تقدم اللغة للمستوى المسترجع
+      final currentProg = await getProgress(languageId);
+      final updatedProg = LanguageProgress(
+        level: targetLevel,
+        totalAnswered: currentProg.totalAnswered,
+        totalCorrect: currentProg.totalCorrect,
+      );
+      await prefs.setString('lang_prog_$languageId', jsonEncode(updatedProg.toJson()));
+
+      // 2. تصفير وإعادة بناء المحطات:
+      // جميع محطات المستويات الأقل من المستوى المسترجع تكون مكتملة (تم ختمها 3/3)
+      // بينما محطات المستوى المسترجع نفسه تبدأ من أول محطة (0 مرات)
+      final allStations = StationsData.getStationsForLanguage(languageId);
+      final List<String> completedList = [];
+
+      for (final station in allStations) {
+        final stationLevelIdx = levelOrder.indexOf(station.level);
+        if (stationLevelIdx < targetIdx) {
+          // محطة سابقة -> مكتملة بالكامل
+          completedList.add(station.id);
+          await prefs.setInt('station_count_${languageId}_${station.id}', 3);
+        } else {
+          // محطة في المستوى الحالي أو أعلى -> تبدأ من الصفر
+          await prefs.remove('station_count_${languageId}_${station.id}');
+        }
+      }
+
+      await prefs.setStringList('completed_stations_$languageId', completedList);
+    }
   }
 }
