@@ -9,6 +9,7 @@ class ExerciseModel {
   final int answerIndex;
   final List<String> blocks;
   final List<String> correctOrder;
+  final List<List<int>> interchangeable;
   final Map<String, String> pairs;
 
   ExerciseModel({
@@ -22,6 +23,7 @@ class ExerciseModel {
     this.answerIndex = 0,
     this.blocks = const [],
     this.correctOrder = const [],
+    this.interchangeable = const [],
     this.pairs = const {},
   });
 
@@ -60,6 +62,12 @@ class ExerciseModel {
           [],
       correctOrder: (json['correctOrder'] as List<dynamic>?)
               ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      interchangeable: (json['interchangeable'] as List<dynamic>?)
+              ?.map((group) => (group as List<dynamic>)
+                  .map((idx) => int.tryParse(idx.toString()) ?? 0)
+                  .toList())
               .toList() ??
           [],
       pairs: parsedPairs,

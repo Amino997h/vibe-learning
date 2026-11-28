@@ -290,10 +290,47 @@ class _LessonScreenState extends State<LessonScreen> {
           targetLines = currentEx.answer.toString().split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
         }
 
-        // Compare normalized strings
-        final userJoined = userLines.map((e) => e.replaceAll(RegExp(r'\s+'), ' ')).join('\n');
-        final targetJoined = targetLines.map((e) => e.replaceAll(RegExp(r'\s+'), ' ')).join('\n');
-        final isCorrect = (userJoined.toLowerCase() == targetJoined.toLowerCase());
+        // فحص الترتيب الأساسي بعد التوحيد
+        final normUser = userLines.map((e) => e.replaceAll(RegExp(r'\s+'), ' ').toLowerCase()).toList();
+        final normTarget = targetLines.map((e) => e.replaceAll(RegExp(r'\s+'), ' ').toLowerCase()).toList();
+        
+        bool isCorrect = false;
+        if (normUser.length == normTarget.length) {
+          // 1. الفحص المباشر للترتيب القياسي
+          if (normUser.join('\n') == normTarget.join('\n')) {
+            isCorrect = true;
+          } else if (currentEx.interchangeable.isNotEmpty) {
+            // 2. فحص مرونة الأسطر التبادلية (مثل تعريف متغيرين مستقلين في البداية)
+            // نتحقق من أن كل موضع غير تبادلي متطابق، والمواضع التبادلية تحتوي نفس العناصر كمجموعة
+            bool match = true;
+            final Set<int> checkedIndices = {};
+
+            for (final group in currentEx.interchangeable) {
+              if (group.any((idx) => idx < 0 || idx >= normTarget.length)) continue;
+              final userGroupSet = group.map((idx) => normUser[idx]).toSet();
+              final targetGroupSet = group.map((idx) => normTarget[idx]).toSet();
+              if (userGroupSet.length != targetGroupSet.length ||
+                  !userGroupSet.containsAll(targetGroupSet)) {
+                match = false;
+                break;
+              }
+              checkedIndices.addAll(group);
+            }
+
+            if (match) {
+              // التأكد من أن باقي الأسطر الثابتة متطابقة في مواقعها بالضبط
+              for (int i = 0; i < normTarget.length; i++) {
+                if (!checkedIndices.contains(i)) {
+                  if (normUser[i] != normTarget[i]) {
+                    match = false;
+                    break;
+                  }
+                }
+              }
+              isCorrect = match;
+            }
+          }
+        }
 
         _triggerFeedback(
           correct: isCorrect,
