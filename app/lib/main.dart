@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'services/theme_provider.dart';
-import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,7 +45,7 @@ class CodeDuolingoApp extends StatelessWidget {
                 surface: palette.cardBg,
               ),
       ),
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }
