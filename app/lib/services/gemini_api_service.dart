@@ -43,10 +43,11 @@ $stationPromptHeader
 السياق الإبداعي: ($theme)
 رقم الجلسة: $randomSeed
 
-⚠️ قاعدة صارمة جداً بخصوص الأكواد:
+⚠️ قاعدة صارمة جداً بخصوص الأكواد ونصوص الـ JSON:
 - جميع الأكواد البرمجية (الحقول: code, lines, blocks, correctOrder) وأي نصوص داخلها (مثل رسائل الطباعة print/console.log/printf، المتغيرات، التعليقات، والمدخلات) يجب أن تكون **بالإنجليزية فقط 100% بنسبة تامة**.
 - يُمنع منعاً باتاً كتابة أي حرف عربي داخل أي كود برمجي، لأن العربية داخل الكود تسبب مشاكل خطيرة في الاتجاهات والمحاذاة والبناء.
-- اللغة العربية مخصصة فقط لنصوص الأسئلة (question)، الشروحات (explanation)، أسماء المفاهيم في مطابقة المفاهيم (pairs)، وخيارات نصوص الغرض من الكود.
+- في حقل "pairs" الخاص بـ "speed_match": لا تضع علامات اقتباس مزدوجة داخل المفتاح أو القيمة مطلقاً. مثلاً اكتب المفتاح: [عامل الإسناد =] بدون علامات اقتباس داخلية، والقيمة: [إسناد قيمة لمتغير] لتفادي انهيار صياغة الـ JSON.
+- يجب أن يكون ردك مصفوفة JSON نقية وصالحة قياسياً (Valid Standard RFC 8259 JSON) بدون أخطاء اقتباس.
 
 يجب أن تعيد حصراً مصفوفة JSON تحتوي على 8 كائنات بالهيكل والمفاتيح التالية تماماً:
 [
@@ -154,7 +155,37 @@ $stationPromptHeader
       }
       cleanJson = cleanJson.trim();
 
-      final List<dynamic> parsedList = jsonDecode(cleanJson);
+      // استخراج أول مصفوفة JSON صالحة [ ... ]
+      final firstBracket = cleanJson.indexOf('[');
+      final lastBracket = cleanJson.lastIndexOf(']');
+      if (firstBracket != -1 && lastBracket != -1 && lastBracket > firstBracket) {
+        cleanJson = cleanJson.substring(firstBracket, lastBracket + 1).trim();
+      }
+
+      List<dynamic> parsedList;
+      try {
+        parsedList = jsonDecode(cleanJson);
+      } catch (_) {
+        // إصلاح علامات الاقتباس غير المهربة داخل قيم ومفاتيح JSON
+        // مثلاً: "عامل إسناد القيمة للمتغير "="": أو المفاتيح التي تحتوي اقتباسات مفردة/مزدوجة شاردة
+        String repaired = cleanJson
+            .replaceAll(r'\"', '"')
+            .replaceAll(RegExp(r'(?<=:\s*)"([^"\\]*)"(?=[,\n\r}])'), r'"$1"')
+            .replaceAll(RegExp(r'":\s*"="'), '": "="');
+
+        try {
+          parsedList = jsonDecode(repaired);
+        } catch (_) {
+          // محاولة نهائية: تنظيف أسطر التحكم والاقتباسات الشاردة داخل النصوص
+          final sanitizeRegex = RegExp(r':\s*"([^"\n\r]*?)"([,\n\r}])');
+          final sanitized = cleanJson.replaceAllMapped(sanitizeRegex, (m) {
+            final val = m.group(1)!.replaceAll('"', "'");
+            return ': "$val"${m.group(2)}';
+          });
+          parsedList = jsonDecode(sanitized);
+        }
+      }
+
       return parsedList.map((item) => ExerciseModel.fromJson(item)).toList();
     } else {
       throw Exception("فشل الاتصال بـ Gemini: HTTP ${response.statusCode}");
