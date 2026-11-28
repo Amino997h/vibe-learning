@@ -79,35 +79,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       // 2. قسم تابع التعلّم (إذا كان بايثون أو أول لغة نشطة)
                       _buildContinueCard(palette, isDark),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 18),
 
-                      // 4. عنوان القسم
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
-                            'لغات أخرى',
-                            style: TextStyle(
-                              color: palette.textMain,
-                              fontSize: 21,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            '${AppConstants.languages.length} لغات',
-                            style: TextStyle(
-                              color: palette.textMuted,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-
-                      // 5. شبكة بطاقات اللغات
+                      // 3. شبكة بطاقات اللغات
                       GridView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -132,72 +106,23 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // 1. الترويسة (Header): الشعار الجديد الموحد بالخلفية البيضاء مع اسم التطبيق والأزرار
+  // 1. الترويسة (Header): الشعار الجديد المفرغ للتطبيق بدون خلفية بيضاء مع الأزرار
   Widget _buildHeader(ThemeProvider themeProvider, AppPalette palette) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // الشعار الجديد بالخلفية البيضاء واسم التطبيق
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const VlLogoWidget(
-              size: 38,
-              borderRadius: 11,
-              withWhiteBackground: true,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'VL',
-              style: TextStyle(
-                fontFamily: 'JetBrains Mono',
-                fontSize: 21,
-                fontWeight: FontWeight.w900,
-                color: palette.brandPink,
-                letterSpacing: -0.5,
-              ),
-            ),
-          ],
+        // شعار التطبيق الجديد المفرغ (الحرباء بالنظارة بدون أي خلفية)
+        Image.asset(
+          'assets/images/chameleon_logo_transparent.png',
+          width: 48,
+          height: 48,
+          fit: BoxFit.contain,
         ),
 
-        // إحصائيات السلسلة و XP وزر تبديل الوضع والحساب
+        // إحصائيات السلسلة و XP وزر تبديل الوضع
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // زر الحساب / تسجيل الدخول السحابي
-            InkWell(
-              onTap: () => AccountSheet.show(context, _loadAllProgress),
-              borderRadius: BorderRadius.circular(999),
-              child: Container(
-                height: 36,
-                width: 36,
-                decoration: BoxDecoration(
-                  color: palette.cardBg,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: AuthService.instance.isSignedIn ? palette.success : palette.border,
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: AuthService.instance.isSignedIn && AuthService.instance.currentUser?.photoURL != null
-                    ? ClipOval(
-                        child: Image.network(
-                          AuthService.instance.currentUser!.photoURL!,
-                          width: 32,
-                          height: 32,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    : Icon(
-                        AuthService.instance.isSignedIn ? Icons.cloud_done_rounded : Icons.cloud_queue_rounded,
-                        color: AuthService.instance.isSignedIn ? palette.success : palette.textMuted,
-                        size: 18,
-                      ),
-              ),
-            ),
-            const SizedBox(width: 6),
-
             // زر تبديل الوضع (نهاري / ليلي)
             InkWell(
               onTap: () => themeProvider.toggleTheme(),
@@ -365,22 +290,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             'المستوى ${progress.level}',
                             style: TextStyle(
                               color: textColor,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.9),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            remainingInLevel == 0 ? 'مكتمل 🏆' : 'بقي $remainingInLevel محطات',
-                            style: TextStyle(
-                              color: remainingInLevel == 0 ? palette.successText : palette.brandDarkPink,
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
                             ),
@@ -597,24 +506,22 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // 5. شريط التنقل السفلي
+  // 5. شريط التنقل السفلي (أيقونتان فقط: تعلّم و حسابي)
   Widget _buildBottomNav(AppPalette palette) {
     return Container(
-      height: 88,
+      height: 84,
       decoration: BoxDecoration(
         color: palette.cardBg,
         border: Border(
           top: BorderSide(color: palette.border, width: 1.5),
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _buildNavItem(0, 'تعلّم', Icons.home_rounded, palette),
-          _buildNavItem(1, 'تدرّب', Icons.adjust_rounded, palette),
-          _buildNavItem(2, 'الترتيب', Icons.emoji_events_rounded, palette),
-          _buildNavItem(3, 'حسابي', Icons.person_rounded, palette),
+          _buildNavItem(1, 'حسابي', Icons.person_rounded, palette),
         ],
       ),
     );
@@ -628,8 +535,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return InkWell(
       onTap: () {
-        if (index == 3) {
-          // تبويب حسابي يفتح مباشرة واجهة الحساب السحابي الأنيقة
+        if (index == 1) {
+          // تبويب حسابي يفتح مباشرة نافذة الحساب السحابي الأنيقة وتسجيل الدخول
           AccountSheet.show(context, _loadAllProgress);
         } else {
           setState(() => _activeNavIndex = index);
@@ -637,17 +544,17 @@ class _HomeScreenState extends State<HomeScreen> {
       },
       borderRadius: BorderRadius.circular(16),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: color, size: 26),
+            Icon(icon, color: color, size: 28),
             const SizedBox(height: 4),
             Text(
               label,
               style: TextStyle(
                 color: color,
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
               ),
             ),
