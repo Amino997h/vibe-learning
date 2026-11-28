@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
 import '../constants/stations_data.dart';
 import '../services/user_service.dart';
+import '../services/auth_service.dart';
 import '../services/theme_provider.dart';
 import '../widgets/account_sheet.dart';
 import 'language_map_screen.dart';
@@ -22,11 +23,21 @@ class _HomeScreenState extends State<HomeScreen> {
   int _activeNavIndex = 0;
   int _streakDays = 1;
   int _totalXp = 0;
+  var _authSubscription;
 
   @override
   void initState() {
     super.initState();
     _loadAllProgress();
+    _authSubscription = AuthService.instance.authStateChanges.listen((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadAllProgress() async {
@@ -243,28 +254,44 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(width: 6),
 
-            // XP (Lightning)
+            // XP (Lightning - أزرق سماوي لامع)
             Container(
               height: 36,
-              padding: const EdgeInsets.symmetric(horizontal: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: palette.cardBg,
+                color: palette.isDark ? const Color(0xFF0B253A) : const Color(0xFFE0F7FE),
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: palette.border, width: 1.5),
+                border: Border.all(
+                  color: const Color(0xFF00D4FF),
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF00D4FF).withOpacity(palette.isDark ? 0.35 : 0.25),
+                    blurRadius: 8,
+                    spreadRadius: 1,
+                  ),
+                ],
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.bolt_rounded,
-                    color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
-                    size: 18,
+                    color: Color(0xFF00D4FF),
+                    size: 20,
+                    shadows: [
+                      Shadow(
+                        color: Color(0xFF00BFFF),
+                        blurRadius: 6,
+                      ),
+                    ],
                   ),
                   const SizedBox(width: 4),
                   Text(
                     '$_totalXp',
                     style: TextStyle(
-                      color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
+                      color: palette.isDark ? const Color(0xFF38E1FF) : const Color(0xFF0284C7),
                       fontWeight: FontWeight.w800,
                       fontSize: 13,
                     ),
@@ -604,6 +631,10 @@ class _HomeScreenState extends State<HomeScreen> {
         ? (palette.isDark ? palette.brandLightPink : palette.brandDarkPink)
         : palette.textMuted;
 
+    // التحقق من وجود صورة حساب Google إذا كان العنصر هو الملف الشخصي / حسابي
+    final currentUser = AuthService.instance.currentUser;
+    final userPhotoUrl = (index == 1 && currentUser != null) ? currentUser.photoURL : null;
+
     return InkWell(
       onTap: () {
         if (index == 1) {
@@ -620,7 +651,29 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: color, size: 26),
+            if (userPhotoUrl != null && userPhotoUrl.isNotEmpty)
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isSelected
+                        ? (palette.isDark ? palette.brandLightPink : palette.brandDarkPink)
+                        : palette.border,
+                    width: 2,
+                  ),
+                ),
+                child: ClipOval(
+                  child: Image.network(
+                    userPhotoUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Icon(icon, color: color, size: 26),
+                  ),
+                ),
+              )
+            else
+              Icon(icon, color: color, size: 26),
             const SizedBox(height: 2),
             Text(
               label,
