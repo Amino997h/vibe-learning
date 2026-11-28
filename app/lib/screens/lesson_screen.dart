@@ -949,80 +949,160 @@ class _LessonScreenState extends State<LessonScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: palette.cardBg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Center(
-          child: Column(
-            children: [
-              Text(
-                fullyMastered ? '👑 👑 👑' : '⭐ ⭐ ⭐',
-                style: const TextStyle(fontSize: 32),
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+        child: Container(
+          decoration: BoxDecoration(
+            color: palette.cardBg,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+              color: fullyMastered ? palette.brandPink : (palette.isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+              width: 2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: (fullyMastered ? palette.brandPink : const Color(0xFFFFB800)).withValues(alpha: 0.22),
+                blurRadius: 30,
+                spreadRadius: 2,
               ),
-              const SizedBox(height: 8),
+            ],
+          ),
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // النجوم أو التيجان مع شارة دائرية متوهجة
+              Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: fullyMastered
+                        ? [palette.brandPink, palette.brandDarkPink]
+                        : [const Color(0xFFFFC107), const Color(0xFFFF9800)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (fullyMastered ? palette.brandPink : const Color(0xFFFFC107)).withValues(alpha: 0.4),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  fullyMastered ? '👑' : '⭐',
+                  style: const TextStyle(fontSize: 38),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // العنوان الرئيسي
               Text(
                 fullyMastered
                     ? '🎉 خُتمت المحطة بالكامل!'
                     : '👏 أحسنت! تقدم رائع ($timesDone/3)',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 21,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 22,
                 ),
               ),
-            ],
-          ),
-        ),
-        content: Text(
-          widget.station != null
-              ? (fullyMastered
-                  ? 'رائع جداً! أتممت المحطة 3 مرات وختمتها بالكامل.\nفُتحت المحطة التالية في الخريطة وأصبح التقدم يحيط بها كلياً!'
-                  : 'أتممت هذه الجولة بنجاح ($timesDone من أصل 3).\nزاد شريط التقدم الدائري حول المحطة! أكمل ${3 - timesDone} مرات إضافية لفتح المحطة التالية.')
-              : 'أحسنت! أتممت بنجاح تمارين ${widget.language.name} لمستوى ${widget.levelKey}.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: palette.textMain, fontSize: 14.5, height: 1.45),
-        ),
-        actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: palette.brandPink,
-              foregroundColor: Colors.white,
-              minimumSize: const Size(double.infinity, 46),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+              const SizedBox(height: 12),
+
+              // شريط تقدم بصري للمحطة (1/3, 2/3, 3/3)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: palette.background,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(3, (starIdx) {
+                    final isEarned = starIdx < timesDone;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Icon(
+                        isEarned ? Icons.star_rounded : Icons.star_outline_rounded,
+                        color: isEarned ? const Color(0xFFFFB800) : palette.textMuted.withValues(alpha: 0.4),
+                        size: 26,
+                      ),
+                    );
+                  }),
+                ),
               ),
-            ),
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pop(context); // العودة للخريطة للاحتفال وتحديث الحالة
-            },
-            child: const Text(
-              'العودة إلى خريطة المحطات 🗺️',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
+              const SizedBox(height: 14),
+
+              // الشرح المنسق بدون مشاكل اتجاهات وبأسلوب تفاعلي محفز
+              Text(
+                widget.station != null
+                    ? (fullyMastered
+                        ? 'إنجاز استثنائي! لقد أتقنت هذه المحطة بنسبة 100% وأكملت جولاتها الثلاث.\nتم فتح المحطة التالية لك في الخريطة لتواصل رحلتك البرمجية!'
+                        : 'أتممت الجولة ($timesDone من أصل 3) بنجاح واكتسبت 30 نقطة خبرة إضافية!\nأكمل ${3 - timesDone} ${3 - timesDone == 1 ? 'جولة متبقية' : 'جولات متبقية'} لختم هذه المحطة وفتح المحطة القادمة.')
+                    : 'عمل رائع! أنهيت سلسلة تمارين ${widget.language.name} لمستوى ${widget.levelKey} بنجاح واكتسبت المهارة المطلوبة.',
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  color: palette.textMain,
+                  fontSize: 14.5,
+                  height: 1.55,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          if (!fullyMastered)
-            Center(
-              child: TextButton(
+              const SizedBox(height: 24),
+
+              // زر الخريطة الأساسي ثلاثي الأبعاد
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: palette.brandPink,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(double.infinity, 50),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
                 onPressed: () {
                   Navigator.pop(ctx);
-                  _loadExercises();
+                  Navigator.pop(context); // العودة للخريطة للاحتفال وتحديث الحالة
                 },
-                child: Text(
-                  'المحاولة التالية الآن ($timesDone/3) ↻',
+                child: const Text(
+                  'العودة إلى خريطة المحطات 🗺️',
                   style: TextStyle(
-                    color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
+                    color: Colors.white,
                     fontWeight: FontWeight.bold,
+                    fontSize: 16,
                   ),
                 ),
               ),
-            ),
-        ],
+
+              // زر المتابعة الفورية للجولة التالية
+              if (!fullyMastered) ...[
+                const SizedBox(height: 10),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _loadExercises();
+                  },
+                  child: Text(
+                    'بدء الجولة التالية الآن (${timesDone + 1}/3) ↻',
+                    style: TextStyle(
+                      color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

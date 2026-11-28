@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
 import '../constants/stations_data.dart';
@@ -16,6 +17,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   Map<String, LanguageProgress> _progressMap = {};
   Map<String, List<String>> _completedStationsMap = {};
+  Map<String, Map<String, int>> _stationCountsMap = {};
   bool _isLoading = true;
   int _activeNavIndex = 0;
   int _streakDays = 1;
@@ -30,10 +32,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadAllProgress() async {
     final Map<String, LanguageProgress> map = {};
     final Map<String, List<String>> compMap = {};
+    final Map<String, Map<String, int>> countsMap = {};
     for (final lang in AppConstants.languages) {
       map[lang.id] = await UserProgressService.getProgress(lang.id);
       final completed = await UserProgressService.getCompletedStations(lang.id);
       compMap[lang.id] = completed;
+      final counts = await UserProgressService.getAllStationCompletions(lang.id);
+      countsMap[lang.id] = counts;
     }
     final streak = await UserProgressService.getStreak();
     final xp = await UserProgressService.getXp();
@@ -42,11 +47,75 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _progressMap = map;
         _completedStationsMap = compMap;
+        _stationCountsMap = countsMap;
         _streakDays = streak;
         _totalXp = xp;
         _isLoading = false;
       });
     }
+  }
+
+  /// تحديد اللغة الأكثر تقدماً بدقة حسب القواعد:
+  /// 1. أعلى مستوى (A1 < A2 < B1 < B2 < C1 < C2).
+  /// 2. إذا تساوت المستويات: أكبر عدد محطات مختومة (completed stations).
+  /// 3. إذا تساوت المحطات: مجموع عدد مرات إتمام المحطات (times completed).
+  /// 4. إذا تساوت تماماً: اختيار عشوائي ثابت لكل تشغيل لمنح تنوع متوازن.
+  LanguageInfo _getMostAdvancedLanguage() {
+    final allLangs = List<LanguageInfo>.from(AppConstants.languages);
+    if (allLangs.isEmpty) return AppConstants.languages.first;
+
+    const levelRank = {'A1': 1, 'A2': 2, 'B1': 3, 'B2': 4, 'C1': 5, 'C2': 6};
+
+    allLangs.sort((a, b) {
+      final progA = _progressMap[a.id] ?? const LanguageProgress(level: 'A1');
+      final progB = _progressMap[b.id] ?? const LanguageProgress(level: 'A1');
+
+      // 1. فحص رتبة المستوى
+      final rankA = levelRank[progA.level] ?? 1;
+      final rankB = levelRank[progB.level] ?? 1;
+      if (rankA != rankB) {
+        return rankB.compareTo(rankA); // تنازلي (الأعلى أولاً)
+      }
+
+      // 2. فحص عدد المحطات المختومة
+      final completedA = _completedStationsMap[a.id]?.length ?? 0;
+      final completedB = _completedStationsMap[b.id]?.length ?? 0;
+      if (completedA != completedB) {
+        return completedB.compareTo(completedA);
+      }
+
+      // 3. فحص مجموع مرات ختم المحطات (Station Completion Counts)
+      final totalCompletionsA = _stationCountsMap[a.id]?.values.fold<int>(0, (prev, e) => prev + e) ?? 0;
+      final totalCompletionsB = _stationCountsMap[b.id]?.values.fold<int>(0, (prev, e) => prev + e) ?? 0;
+      if (totalCompletionsA != totalCompletionsB) {
+        return totalCompletionsB.compareTo(totalCompletionsA);
+      }
+
+      return 0; // متساويان تماماً
+    });
+
+    // جلب أعلى مجموعة متساوية في القمة
+    final topLang = allLangs.first;
+    final topProg = _progressMap[topLang.id] ?? const LanguageProgress(level: 'A1');
+    final topRank = levelRank[topProg.level] ?? 1;
+    final topCompleted = _completedStationsMap[topLang.id]?.length ?? 0;
+    final topTotalCounts = _stationCountsMap[topLang.id]?.values.fold<int>(0, (prev, e) => prev + e) ?? 0;
+
+    final tiedLangs = allLangs.where((l) {
+      final p = _progressMap[l.id] ?? const LanguageProgress(level: 'A1');
+      final r = levelRank[p.level] ?? 1;
+      final c = _completedStationsMap[l.id]?.length ?? 0;
+      final t = _stationCountsMap[l.id]?.values.fold<int>(0, (prev, e) => prev + e) ?? 0;
+      return r == topRank && c == topCompleted && t == topTotalCounts;
+    }).toList();
+
+    if (tiedLangs.length > 1) {
+      // اختيار عشوائي في حال التساوي التام
+      final rand = Random();
+      return tiedLangs[rand.nextInt(tiedLangs.length)];
+    }
+
+    return topLang;
   }
 
   @override
@@ -209,14 +278,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // 2. بطاقة "تابع التعلّم" العريضة المميزة في التصميم
+  // 2. بطاقة "تابع التعلّم" العريضة المميزة في التصميم (تحدد ديناميكياً أكثر لغة متقدم فيها)
   Widget _buildContinueCard(AppPalette palette, bool isDark) {
-    final python = AppConstants.languages.first;
-    final progress = _progressMap[python.id] ?? const LanguageProgress(level: 'A1');
-    final completedStationIds = _completedStationsMap[python.id] ?? [];
+    final activeLang = _getMostAdvancedLanguage();
+    final progress = _progressMap[activeLang.id] ?? const LanguageProgress(level: 'A1');
+    final completedStationIds = _completedStationsMap[activeLang.id] ?? [];
     
     // محطات المستوى الحالي فقط
-    final levelStations = StationsData.getStationsForLanguageAndLevel(python.id, progress.level);
+    final levelStations = StationsData.getStationsForLanguageAndLevel(activeLang.id, progress.level);
     final totalInLevel = levelStations.length;
     final completedInLevel = levelStations.where((s) => completedStationIds.contains(s.id)).length;
     final remainingInLevel = (totalInLevel - completedInLevel).clamp(0, totalInLevel);
@@ -267,7 +336,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Python',
+                      activeLang.name,
                       style: TextStyle(
                         fontFamily: 'JetBrains Mono',
                         fontSize: 24,
@@ -321,7 +390,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => LanguageMapScreen(
-                      language: python,
+                      language: activeLang,
                     ),
                   ),
                 );
