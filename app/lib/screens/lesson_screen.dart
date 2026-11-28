@@ -402,7 +402,7 @@ class _LessonScreenState extends State<LessonScreen> {
           selectedLineIndex: _selectedLineIndex,
           answerIndex: currentEx.answerIndex,
           onLineSelected: (idx) {
-            SoundService.playPop();
+            SoundService.playTileSnap();
             setState(() {
               _selectedLineIndex = idx;
             });
@@ -416,7 +416,7 @@ class _LessonScreenState extends State<LessonScreen> {
           options: currentEx.options.isNotEmpty ? currentEx.options : const ['كود سليم ✔️', 'كود خاطئ ❌'],
           answer: currentEx.answer?.toString() ?? '',
           onOptionSelected: (idx) {
-            SoundService.playPop();
+            SoundService.playTileSnap();
             setState(() {
               _selectedOptionIndex = idx;
             });
@@ -430,7 +430,7 @@ class _LessonScreenState extends State<LessonScreen> {
           chosenIndices: _scrambleChosenIndices,
           isAnswered: _isAnswered,
           onOptionTap: (idx) {
-            SoundService.playPop();
+            SoundService.playTileSnap();
             setState(() {
               _scrambleChosenIndices.add(idx);
             });
@@ -484,7 +484,7 @@ class _LessonScreenState extends State<LessonScreen> {
           selectedOptionIndex: _selectedOptionIndex,
           answer: currentEx.answer?.toString() ?? '',
           onOptionSelected: (idx) {
-            SoundService.playPop();
+            SoundService.playTileSnap();
             setState(() {
               _selectedOptionIndex = idx;
             });
@@ -497,6 +497,8 @@ class _LessonScreenState extends State<LessonScreen> {
     if (_selectedMatchKey != null && _selectedMatchVal != null) {
       final expectedVal = currentEx.pairs[_selectedMatchKey];
       if (expectedVal == _selectedMatchVal) {
+        // تشغيل نغمة التطابق السحرية فورياً
+        SoundService.playPairMatch();
         _matchedKeys.add(_selectedMatchKey!);
         _matchedValues.add(_selectedMatchVal!);
         _selectedMatchKey = null;

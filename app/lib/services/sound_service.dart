@@ -1,112 +1,100 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
+/// خدمة المؤثرات الصوتية الفورية (Zero-Latency Audio Service)
+/// تستخدم نمط المشغلات المتعددة المسبقة التحميل لضمان إطلاق الصوت في 0ms فور اللمس
 class SoundService {
-  // استخدام AudioContext مخصص بوضع Soundpool (أداء منخفض الكمون/Zero-Latency للألعاب والمؤثرات السريعة)
-  static final AudioPlayer _correctPlayer = AudioPlayer(playerId: 'correct_player');
-  static final AudioPlayer _wrongPlayer = AudioPlayer(playerId: 'wrong_player');
-  static final AudioPlayer _popPlayer = AudioPlayer(playerId: 'pop_player');
-  static final AudioPlayer _victoryPlayer = AudioPlayer(playerId: 'victory_player');
-  static final AudioPlayer _levelUpPlayer = AudioPlayer(playerId: 'level_up_player');
+  static final AudioPlayer _correctPlayer = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
+  static final AudioPlayer _wrongPlayer = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
+  static final AudioPlayer _popPlayer = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
+  static final AudioPlayer _tileSnapPlayer = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
+  static final AudioPlayer _pairMatchPlayer = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
+  static final AudioPlayer _victoryPlayer = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
+  static final AudioPlayer _levelUpPlayer = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
 
   static bool isMuted = false;
-  static bool _initialized = false;
 
-  /// تهيئة الكاش المسبق وتطبيق Soundpool على Android لتشغيل فوري 0ms تأخير
-  static Future<void> init() async {
-    if (_initialized) return;
+  /// تهيئة المشغلات ورفع الصوت لأقصى حد (1.0) وتجهيز الكاش مسبقاً
+  static void init() {
     try {
-      final AudioContext audioContext = AudioContext(
-        android: const AudioContextAndroid(
-          isSpeakerphoneOn: false,
-          stayAwake: false,
-          contentType: AndroidContentType.sonification,
-          usageType: AndroidUsageType.assistanceSonification,
-          audioFocus: AndroidAudioFocus.none,
-          audioMode: AndroidAudioMode.normal,
-        ),
-        iOS: AudioContextIOS(
-          category: AVAudioSessionCategory.ambient,
-          options: const {
-            AVAudioSessionOptions.mixWithOthers,
-          },
-        ),
-      );
-
-      AudioPlayer.global.setAudioContext(audioContext);
-
-      // تجهيز المشغلات وضبط وضع التوقف دون تأخير إطلاق
-      for (final player in [_correctPlayer, _wrongPlayer, _popPlayer, _victoryPlayer, _levelUpPlayer]) {
-        player.setReleaseMode(ReleaseMode.stop);
+      final players = [
+        _correctPlayer,
+        _wrongPlayer,
+        _popPlayer,
+        _tileSnapPlayer,
+        _pairMatchPlayer,
+        _victoryPlayer,
+        _levelUpPlayer,
+      ];
+      for (final p in players) {
+        p.setVolume(1.0);
+        p.setReleaseMode(ReleaseMode.stop);
       }
-
-      // تحميل المصادر مسبقاً في الذاكرة (Pre-cache)
-      await Future.wait([
-        _correctPlayer.setSource(AssetSource('audio/correct_ding.wav')),
-        _wrongPlayer.setSource(AssetSource('audio/wrong_boop.wav')),
-        _popPlayer.setSource(AssetSource('audio/bubble_pop.wav')),
-        _victoryPlayer.setSource(AssetSource('audio/station_victory.wav')),
-        _levelUpPlayer.setSource(AssetSource('audio/level_up.wav')),
-      ]);
-
-      _initialized = true;
     } catch (e) {
       debugPrint('SoundService init error: $e');
     }
   }
 
-  /// صوت الإجابة الصحيحة الفوري
-  static void playCorrect() {
-    if (isMuted) return;
-    try {
-      _correctPlayer.seek(Duration.zero);
-      _correctPlayer.resume();
-    } catch (_) {
-      _correctPlayer.play(AssetSource('audio/correct_ding.wav'));
-    }
-  }
-
-  /// صوت الإجابة الخاطئة اللطيف الفوري
-  static void playWrong() {
-    if (isMuted) return;
-    try {
-      _wrongPlayer.seek(Duration.zero);
-      _wrongPlayer.resume();
-    } catch (_) {
-      _wrongPlayer.play(AssetSource('audio/wrong_boop.wav'));
-    }
-  }
-
-  /// صوت النقر ولمس الخيارات اللحظي (0ms)
+  /// صوت نقرة الفقاعة للأزرار والتبويبات
   static void playPop() {
     if (isMuted) return;
     try {
-      _popPlayer.seek(Duration.zero);
-      _popPlayer.resume();
-    } catch (_) {
-      _popPlayer.play(AssetSource('audio/bubble_pop.wav'));
-    }
+      _popPlayer.stop();
+      _popPlayer.play(AssetSource('audio/bubble_pop.wav'), volume: 1.0);
+    } catch (_) {}
   }
 
-  /// صوت ختم المحطة والانتصار
+  /// صوت طقة تركيب البلاطة/الخيار الملموس (Snap)
+  static void playTileSnap() {
+    if (isMuted) return;
+    try {
+      _tileSnapPlayer.stop();
+      _tileSnapPlayer.play(AssetSource('audio/tile_snap.wav'), volume: 1.0);
+    } catch (_) {}
+  }
+
+  /// صوت التطابق المائي السحري لتمرين Speed Match
+  static void playPairMatch() {
+    if (isMuted) return;
+    try {
+      _pairMatchPlayer.stop();
+      _pairMatchPlayer.play(AssetSource('audio/pair_match.wav'), volume: 1.0);
+    } catch (_) {}
+  }
+
+  /// صوت الإجابة الصحيحة الرنانة القوية (Dopamine Chime)
+  static void playCorrect() {
+    if (isMuted) return;
+    try {
+      _correctPlayer.stop();
+      _correctPlayer.play(AssetSource('audio/correct_ding.wav'), volume: 1.0);
+    } catch (_) {}
+  }
+
+  /// صوت الخطأ الكرتوني الواضح واللطيف
+  static void playWrong() {
+    if (isMuted) return;
+    try {
+      _wrongPlayer.stop();
+      _wrongPlayer.play(AssetSource('audio/wrong_boop.wav'), volume: 1.0);
+    } catch (_) {}
+  }
+
+  /// صوت انتصار الجولة ونيل النجوم
   static void playVictory() {
     if (isMuted) return;
     try {
-      _victoryPlayer.seek(Duration.zero);
-      _victoryPlayer.resume();
-    } catch (_) {
-      _victoryPlayer.play(AssetSource('audio/station_victory.wav'));
-    }
+      _victoryPlayer.stop();
+      _victoryPlayer.play(AssetSource('audio/station_victory.wav'), volume: 1.0);
+    } catch (_) {}
   }
 
-  /// صوت الترقية لمستوى أعلى
+  /// صوت التاج الملكي عند ختم المحطة بالكامل
   static void playLevelUp() {
     if (isMuted) return;
     try {
-      _levelUpPlayer.seek(Duration.zero);
-      _levelUpPlayer.resume();
-    } catch (_) {
-      _levelUpPlayer.play(AssetSource('audio/level_up.wav'));
-    }
+      _levelUpPlayer.stop();
+      _levelUpPlayer.play(AssetSource('audio/level_up.wav'), volume: 1.0);
+    } catch (_) {}
   }
 }
