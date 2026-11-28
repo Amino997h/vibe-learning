@@ -640,7 +640,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 children: [
                   // 1. Top progress header
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 12, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                     child: Row(
                       children: [
                         IconButton(
@@ -651,9 +651,36 @@ class _LessonScreenState extends State<LessonScreen> {
                           ),
                           onPressed: () => Navigator.pop(context),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 4),
 
-                        // Progress Bar
+                        // Hearts indicator (موقعها مباشرة بعد زر الإغلاق)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: palette.cardBg,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: palette.border, width: 1.5),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _hearts >= 1 ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                color: _hearts >= 1 ? const Color(0xFFEF4444) : palette.textMuted,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                _hearts >= 2 ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                color: _hearts >= 2 ? const Color(0xFFEF4444) : palette.textMuted,
+                                size: 20,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+
+                        // Progress Bar (ممتد ليأخذ كامل المساحة المتبقية بأناقة دون عداد رقمي)
                         Expanded(
                           child: Container(
                             height: 14,
@@ -680,44 +707,6 @@ class _LessonScreenState extends State<LessonScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 12),
-
-                        // Hearts indicator (قلبين)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: palette.cardBg,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: palette.border, width: 1.5),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _hearts >= 1 ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                color: _hearts >= 1 ? const Color(0xFFEF4444) : palette.textMuted,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 3),
-                              Icon(
-                                _hearts >= 2 ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                color: _hearts >= 2 ? const Color(0xFFEF4444) : palette.textMuted,
-                                size: 18,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-
-                        Text(
-                          '${_currentIndex + 1}/${_exercises.length}',
-                          style: TextStyle(
-                            fontFamily: 'JetBrains Mono',
-                            color: palette.textMuted,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -729,36 +718,21 @@ class _LessonScreenState extends State<LessonScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Badges row
+                          // Badges row: الأيقونة وحدها تعبر عن نوع التمرين + اسم اللغة والمستوى
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
+                                width: 34,
+                                height: 34,
                                 decoration: BoxDecoration(
                                   color: palette.brandPink.withValues(alpha: 0.16),
-                                  borderRadius: BorderRadius.circular(999),
+                                  shape: BoxShape.circle,
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      _getTypeIcon(currentEx.type),
-                                      color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
-                                      size: 15,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      _getTypeTitle(currentEx.type),
-                                      style: TextStyle(
-                                        color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  _getTypeIcon(currentEx.type),
+                                  color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
+                                  size: 18,
                                 ),
                               ),
                               const SizedBox(width: 8),
