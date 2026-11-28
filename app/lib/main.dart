@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'services/theme_provider.dart';
+import 'services/sound_service.dart';
 import 'screens/home_screen.dart';
 
 void main() async {
@@ -10,6 +11,8 @@ void main() async {
   } catch (e) {
     debugPrint('Firebase initialization error: $e');
   }
+
+  SoundService.init();
 
   runApp(
     const ThemeProviderWidget(

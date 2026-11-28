@@ -5,6 +5,7 @@ import '../constants/app_constants.dart';
 import '../services/gemini_api_service.dart';
 import '../services/user_service.dart';
 import '../services/theme_provider.dart';
+import '../services/sound_service.dart';
 import '../widgets/lesson_skeleton_loader.dart';
 import '../widgets/exercises/terminal_code_box.dart';
 import '../widgets/exercises/multiple_choice_exercise_widget.dart';
@@ -141,6 +142,13 @@ class _LessonScreenState extends State<LessonScreen> {
           ? explanation
           : (correct ? 'إجابة ممتازة ودقيقة!' : 'الحل الصحيح هو: $answerText');
     });
+
+    // تشغيل مؤثر الإجابة فورياً
+    if (correct) {
+      SoundService.playCorrect();
+    } else {
+      SoundService.playWrong();
+    }
 
     // Record answer & stats
     try {
@@ -394,6 +402,7 @@ class _LessonScreenState extends State<LessonScreen> {
           selectedLineIndex: _selectedLineIndex,
           answerIndex: currentEx.answerIndex,
           onLineSelected: (idx) {
+            SoundService.playPop();
             setState(() {
               _selectedLineIndex = idx;
             });
@@ -407,6 +416,7 @@ class _LessonScreenState extends State<LessonScreen> {
           options: currentEx.options.isNotEmpty ? currentEx.options : const ['كود سليم ✔️', 'كود خاطئ ❌'],
           answer: currentEx.answer?.toString() ?? '',
           onOptionSelected: (idx) {
+            SoundService.playPop();
             setState(() {
               _selectedOptionIndex = idx;
             });
@@ -420,11 +430,13 @@ class _LessonScreenState extends State<LessonScreen> {
           chosenIndices: _scrambleChosenIndices,
           isAnswered: _isAnswered,
           onOptionTap: (idx) {
+            SoundService.playPop();
             setState(() {
               _scrambleChosenIndices.add(idx);
             });
           },
           onRemoveTap: (slotIdx) {
+            SoundService.playPop();
             setState(() {
               _scrambleChosenIndices.removeAt(slotIdx);
             });
@@ -449,12 +461,14 @@ class _LessonScreenState extends State<LessonScreen> {
           selectedMatchKey: _selectedMatchKey,
           selectedMatchVal: _selectedMatchVal,
           onKeySelected: (k) {
+            SoundService.playPop();
             setState(() {
               _selectedMatchKey = k;
               _checkPairMatch(currentEx);
             });
           },
           onValSelected: (v) {
+            SoundService.playPop();
             setState(() {
               _selectedMatchVal = v;
               _checkPairMatch(currentEx);
@@ -470,6 +484,7 @@ class _LessonScreenState extends State<LessonScreen> {
           selectedOptionIndex: _selectedOptionIndex,
           answer: currentEx.answer?.toString() ?? '',
           onOptionSelected: (idx) {
+            SoundService.playPop();
             setState(() {
               _selectedOptionIndex = idx;
             });
@@ -924,6 +939,12 @@ class _LessonScreenState extends State<LessonScreen> {
     }
 
     if (!mounted) return;
+
+    if (fullyMastered) {
+      SoundService.playLevelUp();
+    } else {
+      SoundService.playVictory();
+    }
 
     showDialog(
       context: context,

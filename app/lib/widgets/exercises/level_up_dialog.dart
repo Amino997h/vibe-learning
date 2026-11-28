@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../constants/app_constants.dart';
 import '../../services/user_service.dart';
 import '../../services/theme_provider.dart';
+import '../../services/sound_service.dart';
 
 class LevelUpDialog extends StatelessWidget {
   final String languageName;
@@ -21,6 +22,9 @@ class LevelUpDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // تشغيل مؤثر الترقية
+    SoundService.playLevelUp();
+
     final palette = ThemeProvider.of(context).palette;
     final accuracyPercent = result.successRate.toStringAsFixed(0);
 
