@@ -638,7 +638,7 @@ class _LessonScreenState extends State<LessonScreen> {
             children: [
               Column(
                 children: [
-                  // 1. Top progress header
+                  // 1. Top progress header: زر الإغلاق في جهة، القلوب في الجهة المقابلة، وبينهما شريط التقدم ممتداً
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                     child: Row(
@@ -651,36 +651,9 @@ class _LessonScreenState extends State<LessonScreen> {
                           ),
                           onPressed: () => Navigator.pop(context),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 8),
 
-                        // Hearts indicator (موقعها مباشرة بعد زر الإغلاق)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: palette.cardBg,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: palette.border, width: 1.5),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _hearts >= 1 ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                color: _hearts >= 1 ? const Color(0xFFEF4444) : palette.textMuted,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 4),
-                              Icon(
-                                _hearts >= 2 ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                color: _hearts >= 2 ? const Color(0xFFEF4444) : palette.textMuted,
-                                size: 20,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-
-                        // Progress Bar (ممتد ليأخذ كامل المساحة المتبقية بأناقة دون عداد رقمي)
+                        // Progress Bar (يمتد في المنتصف بين زر الإغلاق والقلوب)
                         Expanded(
                           child: Container(
                             height: 14,
@@ -705,6 +678,33 @@ class _LessonScreenState extends State<LessonScreen> {
                                 ),
                               ),
                             ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+
+                        // Hearts indicator (في الجهة المناظرة المقابلة لزر الإغلاق)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: palette.cardBg,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: palette.border, width: 1.5),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _hearts >= 1 ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                color: _hearts >= 1 ? const Color(0xFFEF4444) : palette.textMuted,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                _hearts >= 2 ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                color: _hearts >= 2 ? const Color(0xFFEF4444) : palette.textMuted,
+                                size: 20,
+                              ),
+                            ],
                           ),
                         ),
                       ],
