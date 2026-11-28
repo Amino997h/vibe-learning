@@ -28,6 +28,7 @@ class DailyChallengeScreen extends StatefulWidget {
 class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   bool _isLoading = true;
   bool _isEvaluating = false;
+  bool _isSubmitted = false; // هل تم تقديم المحاولة الواحدة؟
   String? _errorMessage;
   DailyChallengeModel? _challenge;
   ChallengeEvaluationResult? _evalResult;
@@ -57,6 +58,8 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   Future<void> _loadChallenge() async {
     setState(() {
       _isLoading = true;
+      _isSubmitted = false;
+      _evalResult = null;
       _errorMessage = null;
     });
 
@@ -86,6 +89,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   }
 
   void _insertSymbol(String symbol) {
+    if (_isSubmitted) return;
     SoundService.playTileSnap();
     final text = _codeController.text;
     final selection = _codeController.selection;
@@ -101,7 +105,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
 
   Future<void> _evaluateCode(AppPalette palette) async {
     final code = _codeController.text.trim();
-    if (code.isEmpty || _challenge == null) return;
+    if (code.isEmpty || _challenge == null || _isSubmitted) return;
 
     setState(() => _isEvaluating = true);
     FocusScope.of(context).unfocus();
@@ -116,6 +120,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
         setState(() {
           _evalResult = result;
           _isEvaluating = false;
+          _isSubmitted = true; // تم تقديم المحاولة الواحدة نهائياً
         });
 
         if (result.isCorrect) {
@@ -169,7 +174,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          result.isCorrect ? Icons.check_circle_rounded : Icons.info_outline_rounded,
+                          result.isCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
                           color: result.isCorrect ? const Color(0xFF10B981) : const Color(0xFFEF4444),
                           size: 28,
                         ),
@@ -180,22 +185,23 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              result.isCorrect ? 'حل ممتاز وصحيح! 🎉' : 'يحتاج إلى تعديل بسيط 💡',
+                              result.isCorrect ? 'حل ممتاز ومكتمل! 🎉' : 'لم ينجح التحدي ❌',
                               style: TextStyle(
                                 color: palette.textMain,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            if (result.isCorrect)
-                              const Text(
-                                '+50 XP تمت إضافتها لرصيدك!',
-                                style: TextStyle(
-                                  color: Color(0xFF10B981),
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                ),
+                            Text(
+                              result.isCorrect
+                                  ? '+50 XP تمت إضافتها لرصيدك!'
+                                  : 'التحدي من محاولة واحدة، تعلّم من الخطأ وحاول في تحدٍ جديد!',
+                              style: TextStyle(
+                                color: result.isCorrect ? const Color(0xFF10B981) : palette.textMuted,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
                               ),
+                            ),
                           ],
                         ),
                       ),
@@ -231,9 +237,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                   ],
                   if (result.feedback.isNotEmpty) ...[
                     Text(
-                      'ملاحظات المرشد البرمجي:',
+                      result.isCorrect ? 'ملاحظات المرشد البرمجي:' : 'سبب عدم نجاح الحل:',
                       style: TextStyle(
-                        color: palette.textMuted,
+                        color: result.isCorrect ? palette.textMuted : const Color(0xFFEF4444),
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
@@ -249,37 +255,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  if (result.hint.isNotEmpty) ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF3C7).withValues(alpha: palette.isDark ? 0.15 : 0.8),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFF59E0B)),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(Icons.lightbulb_rounded, color: Color(0xFFF59E0B), size: 20),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              result.hint,
-                              style: TextStyle(
-                                color: palette.isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  if (result.improvedCode.isNotEmpty && result.isCorrect) ...[
+                  if (result.improvedCode.isNotEmpty) ...[
                     Text(
-                      'الصيغة البرمجية الاحترافية المقترحة:',
+                      result.isCorrect ? 'الصيغة البرمجية الاحترافية المقترحة:' : 'الحل النموذجي للتعلم منه:',
                       style: TextStyle(
                         color: palette.textMuted,
                         fontSize: 13,
@@ -296,10 +274,10 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                       ),
                       child: Text(
                         result.improvedCode,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'JetBrains Mono',
                           fontSize: 13,
-                          color: Colors.white,
+                          color: palette.textMain,
                           height: 1.4,
                         ),
                       ),
@@ -307,15 +285,25 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                     const SizedBox(height: 16),
                   ],
                   ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () {
+                      Navigator.pop(context);
+                      _loadChallenge(); // توليد تحدٍ جديد فوراً لنفس اللغة
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: result.isCorrect ? const Color(0xFF10B981) : palette.brandPink,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: Text(
-                      result.isCorrect ? 'رائع، استمر!' : 'سأعدل الكود الآن',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          result.isCorrect ? 'تحدٍ يومي آخر (+50 XP)' : 'بدء تحدٍ برمجي جديد',
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -510,14 +498,35 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                             ),
                             const SizedBox(height: 16),
 
-                            // محرر الكود البرمجي
-                            Text(
-                              'اكتب الكود بيدك:',
-                              style: TextStyle(
-                                color: palette.textMain,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14,
-                              ),
+                            // محرر الكود البرمجي (بتصميم Terminal متناسق مع التوجه الفني)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'اكتب الكود بيدك:',
+                                  style: TextStyle(
+                                    color: palette.textMain,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: palette.borderSubtle,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    widget.language.mono,
+                                    style: TextStyle(
+                                      fontFamily: 'JetBrains Mono',
+                                      color: palette.textMuted,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                             const SizedBox(height: 8),
                             Container(
@@ -526,30 +535,65 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(color: palette.border, width: 1.5),
                               ),
-                              padding: const EdgeInsets.all(12),
-                              child: Directionality(
-                                textDirection: TextDirection.ltr,
-                                child: TextField(
-                                  controller: _codeController,
-                                  focusNode: _codeFocusNode,
-                                  maxLines: null,
-                                  minLines: 7,
-                                  keyboardType: TextInputType.multiline,
-                                  style: const TextStyle(
-                                    fontFamily: 'JetBrains Mono',
-                                    fontSize: 14,
-                                    color: Colors.white,
-                                    height: 1.5,
-                                  ),
-                                  decoration: const InputDecoration(
-                                    border: InputBorder.none,
-                                    hintText: '// write your solution here...',
-                                    hintStyle: TextStyle(
-                                      fontFamily: 'JetBrains Mono',
-                                      color: Colors.white38,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  // شريط ترويسة المحرر بنقاط macOS الثلاثية
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                                    decoration: BoxDecoration(
+                                      border: Border(bottom: BorderSide(color: palette.borderSubtle, width: 1.5)),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(width: 9, height: 9, decoration: BoxDecoration(color: palette.brandPink, shape: BoxShape.circle)),
+                                        const SizedBox(width: 5),
+                                        Container(width: 9, height: 9, decoration: BoxDecoration(color: palette.xpYellow, shape: BoxShape.circle)),
+                                        const SizedBox(width: 5),
+                                        Container(width: 9, height: 9, decoration: BoxDecoration(color: palette.success, shape: BoxShape.circle)),
+                                        const SizedBox(width: 10),
+                                        Text(
+                                          'solution.${widget.language.id == "python" ? "py" : widget.language.id == "javascript" ? "js" : widget.language.id == "sql" ? "sql" : widget.language.id == "html" ? "html" : widget.language.id == "css" ? "css" : "c"}',
+                                          style: TextStyle(
+                                            fontFamily: 'JetBrains Mono',
+                                            color: palette.textMuted,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ),
+                                  // حقل الكتابة البرمجية
+                                  Padding(
+                                    padding: const EdgeInsets.all(12),
+                                    child: Directionality(
+                                      textDirection: TextDirection.ltr,
+                                      child: TextField(
+                                        controller: _codeController,
+                                        focusNode: _codeFocusNode,
+                                        readOnly: _isSubmitted,
+                                        maxLines: null,
+                                        minLines: 7,
+                                        keyboardType: TextInputType.multiline,
+                                        style: TextStyle(
+                                          fontFamily: 'JetBrains Mono',
+                                          fontSize: 14,
+                                          color: palette.textMain,
+                                          height: 1.5,
+                                        ),
+                                        decoration: InputDecoration(
+                                          border: InputBorder.none,
+                                          hintText: '// اكتب حلك هنا...',
+                                          hintStyle: TextStyle(
+                                            fontFamily: 'JetBrains Mono',
+                                            color: palette.textDim.withValues(alpha: 0.6),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -604,43 +648,64 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                         ),
                         child: SafeArea(
                           top: false,
-                          child: ElevatedButton(
-                            onPressed: _isEvaluating ? null : () => _evaluateCode(palette),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF10B981),
-                              disabledBackgroundColor: const Color(0xFF10B981).withValues(alpha: 0.5),
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              elevation: 2,
-                            ),
-                            child: _isEvaluating
-                                ? const Row(
+                          child: _isSubmitted
+                              ? ElevatedButton(
+                                  onPressed: _loadChallenge,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: palette.brandPink,
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                    elevation: 2,
+                                  ),
+                                  child: const Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                                      ),
-                                      SizedBox(width: 10),
-                                      Text(
-                                        'المرشد البرمجي يحلل كودك...',
-                                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
-                                      ),
-                                    ],
-                                  )
-                                : const Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 20),
+                                      Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
                                       SizedBox(width: 8),
                                       Text(
-                                        'فحص الحل بالذكاء الاصطناعي (+50 XP)',
+                                        'بدء تحدٍ برمجي جديد',
                                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
                                       ),
                                     ],
                                   ),
-                          ),
+                                )
+                              : ElevatedButton(
+                                  onPressed: _isEvaluating ? null : () => _evaluateCode(palette),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF10B981),
+                                    disabledBackgroundColor: const Color(0xFF10B981).withValues(alpha: 0.5),
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                    elevation: 2,
+                                  ),
+                                  child: _isEvaluating
+                                      ? const Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                            ),
+                                            SizedBox(width: 10),
+                                            Text(
+                                              'المرشد البرمجي يحلل كودك...',
+                                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
+                                            ),
+                                          ],
+                                        )
+                                      : const Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 20),
+                                            SizedBox(width: 8),
+                                            Text(
+                                              'فحص الحل - محاولة واحدة (+50 XP)',
+                                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+                                            ),
+                                          ],
+                                        ),
+                                ),
                         ),
                       ),
                     ],
