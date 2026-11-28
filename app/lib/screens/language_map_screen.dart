@@ -6,6 +6,7 @@ import '../models/station_model.dart';
 import '../services/user_service.dart';
 import '../services/theme_provider.dart';
 import 'lesson_screen.dart';
+import 'daily_challenge_screen.dart';
 
 class LanguageMapScreen extends StatefulWidget {
   final LanguageInfo language;
@@ -141,10 +142,58 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
           ),
           centerTitle: true,
           actions: [
-            IconButton(
-              icon: Icon(Icons.my_location_rounded, color: palette.brandPink),
-              tooltip: 'المحطة الحالية',
-              onPressed: _scrollToActiveStation,
+            // زر التحدي اليومي البرمجي لكتابة الكود باليد
+            Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: Center(
+                child: InkWell(
+                  onTap: () {
+                    if (_allStations.isEmpty) return;
+                    final currentStation = (_activeStationIndex >= 0 && _activeStationIndex < _allStations.length)
+                        ? _allStations[_activeStationIndex]
+                        : _allStations.first;
+                    final completedStations = _allStations
+                        .where((s) => _completedStationIds.contains(s.id))
+                        .toList();
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => DailyChallengeScreen(
+                          language: widget.language,
+                          levelKey: currentStation.level,
+                          completedStations: completedStations,
+                          currentStation: currentStation,
+                        ),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFF10B981), width: 1.5),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.code_rounded, color: Color(0xFF10B981), size: 18),
+                        SizedBox(width: 4),
+                        Text(
+                          'تحدي اليوم',
+                          style: TextStyle(
+                            color: Color(0xFF10B981),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ],
         ),

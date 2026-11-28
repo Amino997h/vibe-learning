@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:http/http.dart' as http;
 import '../models/exercise_model.dart';
 import '../models/station_model.dart';
+import '../models/daily_challenge_model.dart';
 import '../constants/app_constants.dart';
 
 class GeminiApiService {
@@ -191,6 +192,174 @@ $stationPromptHeader
       return parsedList.map((item) => ExerciseModel.fromJson(item)).toList();
     } else {
       throw Exception("فشل الاتصال بـ Gemini: HTTP ${response.statusCode}");
+    }
+  }
+
+  /// توليد تحدي برمجي يومي مخصص بدقة لمستوى المتعلم والمحطات التي درسها
+  static Future<DailyChallengeModel> generateDailyChallenge({
+    required LanguageInfo language,
+    required String levelKey,
+    required List<StationModel> completedStations,
+    required StationModel currentStation,
+  }) async {
+    final completedTopics = completedStations.map((s) => s.title).join('، ');
+    final currentTopic = "${currentStation.title}: ${currentStation.topicFocus}";
+
+    final prompt = '''
+أنت مهندس مناهج برمجية وخبير في تصميم تحديات برمجية تفاعلية واقعية ومحفزة.
+المطلوب: إنشاء "تحدي اليوم البرمجي العملي" (Hands-on Daily Challenge) يطلب من المتعلم كتابة برنامج أو دالة بيده.
+
+معلومات المتعلم:
+- لغة البرمجة: ${language.name}
+- المستوى الأكاديمي: $levelKey
+- المحطة الحالية للمتعلم: $currentTopic
+- الموضوعات والمحطات التي درسها وأتقنها المتعلم سابقاً: ${completedTopics.isEmpty ? 'المفاهيم الأساسية الأولى للمحطة الحالية' : completedTopics}
+
+⚠️ شروط حاسمة جداً للتحدي:
+1. التحدي يجب أن يكون عملياً، واقعياً، ومناسباً تماماً لما درسه المتعلم حتى الآن.
+2. لا تطلب استخدام أي ميزة أو مفهوم برمجي لم يدرسه المتعلم بعد! (إذا كان في A1 ومحطة المتغيرات والطباعة، لا تطلب حلقات تكرار أو مصفوفات أو دوال معقدة).
+3. صيغة المسألة تكون بسيناريو ممتع وقصير ومحدد جداً (مثلاً: حساب فاتورة متجر، رسالة ترحيبية مشروطة، دالة فلترة، إلخ).
+4. جميع الأكواد (starterCode وأي رموز داخل الكود) يجب أن تكون بالإنجليزية 100% بدون أي حرف عربي.
+5. النصوص والشروحات والتلميحات باللغة العربية الواضحة والمشجعة.
+
+أرجع فقط كائن JSON خالصاً بهذا الشكل الدقيق بدون علامات ماركداون:
+{
+  "title": "عنوان جذاب للتحدي بالعربية",
+  "story": "قصة قصيرة أو سيناريو واقعي للمشكلة (سطرين)",
+  "task": "المطلوب البرمجي المحدد بوضوح تام",
+  "inputExample": "مثال المدخلات إن وجد (مثل: name = 'Ahmed', price = 50)",
+  "outputExample": "النتيجة المطبوعة المتوقعة بدقة",
+  "starterCode": "# اكتب كودك هنا\\n",
+  "hints": [
+    "تلميح أول يساعد على البداية",
+    "تلميح ثانٍ عن الدالة أو الصيغة المناسبة"
+  ]
+}
+''';
+
+    final body = jsonEncode({
+      "contents": [
+        {
+          "parts": [
+            {"text": prompt}
+          ]
+        }
+      ],
+      "generationConfig": {
+        "temperature": 0.5,
+        "maxOutputTokens": 1000,
+      }
+    });
+
+    final response = await http.post(
+      Uri.parse(_url),
+      headers: {'Content-Type': 'application/json; charset=utf-8'},
+      body: body,
+    );
+
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body);
+      final rawText = decoded['candidates']?[0]?['content']?['parts']?[0]?['text'] ?? '{}';
+      
+      String cleanJson = rawText.trim();
+      if (cleanJson.startsWith('```json')) cleanJson = cleanJson.substring(7);
+      if (cleanJson.startsWith('```')) cleanJson = cleanJson.substring(3);
+      if (cleanJson.endsWith('```')) cleanJson = cleanJson.substring(0, cleanJson.length - 3);
+      cleanJson = cleanJson.trim();
+
+      final firstBrace = cleanJson.indexOf('{');
+      final lastBrace = cleanJson.lastIndexOf('}');
+      if (firstBrace != -1 && lastBrace != -1 && lastBrace > firstBrace) {
+        cleanJson = cleanJson.substring(firstBrace, lastBrace + 1).trim();
+      }
+
+      final Map<String, dynamic> jsonMap = jsonDecode(cleanJson);
+      return DailyChallengeModel.fromJson(jsonMap, languageName: language.name, levelKey: levelKey);
+    } else {
+      throw Exception("فشل توليد التحدي اليومي: HTTP ${response.statusCode}");
+    }
+  }
+
+  /// تقييم كود المتعلم عبر الذكاء الاصطناعي مع تقديم تحليل تربوي وتلميحات
+  static Future<ChallengeEvaluationResult> evaluateChallengeSolution({
+    required DailyChallengeModel challenge,
+    required String userCode,
+  }) async {
+    final prompt = '''
+أنت مرشد برمجي ذكي ومعلم خبير (AI Code Mentor).
+مهمتك: مراجعة وتقييم كود كتبه طالب في لغة (${challenge.languageName}) لحل هذا التحدي:
+
+[تحدي اليوم]: ${challenge.title}
+[المطلوب]: ${challenge.task}
+[المخرجات المتوقعة]: ${challenge.outputExample}
+
+[كود الطالب]:
+```
+$userCode
+```
+
+المطلوب منك تحليله بدقة متناهية:
+1. هل الكود صحيح برمجياً ومنطقياً ويحقق المطلوب ويعطي النتيجة المتوقعة؟ (isCorrect: true أو false)
+2. النجوم stars (من 1 إلى 3):
+   - 3 نجوم: حل صحيح، نظيف، ويتبع أفضل الممارسات.
+   - 2 نجوم: حل صحيح لكنه غير مثالي أو يحتوي هفوات بسيطة.
+   - 1 نجمة: حل غير مكتمل أو به أخطاء نحوية/منطقية تمنع عمله بالشكل المطلوب.
+3. praise: ثناء وتشجيع بالعربية على الجوانب الإيجابية في كود الطالب.
+4. feedback: تحليل منطقي مختصر وواضح (بالعربية) يشرح كيف أدى الكود وماذا حدث.
+5. hint: إذا كان الحل خاطئاً، أعطه تلميحاً ذكياً موجهاً يرشده للحل بنفسه دون كتابة الحل كاملاً. إذا كان صحيحاً اجعله فارغاً "".
+6. improvedCode: كود مثالي، نظيف ومختصر (بالإنجليزية فقط 100%) يُظهر للطالب الطريقة الاحترافية لكتابته.
+
+أرجع فقط كائن JSON خالصاً بهذا الشكل الدقيق:
+{
+  "isCorrect": true,
+  "stars": 3,
+  "praise": "أحسنت! كتابتك للمتغيرات واضحة وتدفق البرنامج ممتاز.",
+  "feedback": "الكود يحسب القيم بشكل سليم ويعطي المخرجات المطلوبة تماماً.",
+  "hint": "",
+  "improvedCode": "..."
+}
+''';
+
+    final body = jsonEncode({
+      "contents": [
+        {
+          "parts": [
+            {"text": prompt}
+          ]
+        }
+      ],
+      "generationConfig": {
+        "temperature": 0.2,
+        "maxOutputTokens": 1000,
+      }
+    });
+
+    final response = await http.post(
+      Uri.parse(_url),
+      headers: {'Content-Type': 'application/json; charset=utf-8'},
+      body: body,
+    );
+
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body);
+      final rawText = decoded['candidates']?[0]?['content']?['parts']?[0]?['text'] ?? '{}';
+      
+      String cleanJson = rawText.trim();
+      if (cleanJson.startsWith('```json')) cleanJson = cleanJson.substring(7);
+      if (cleanJson.startsWith('```')) cleanJson = cleanJson.substring(3);
+      if (cleanJson.endsWith('```')) cleanJson = cleanJson.substring(0, cleanJson.length - 3);
+      cleanJson = cleanJson.trim();
+
+      final firstBrace = cleanJson.indexOf('{');
+      final lastBrace = cleanJson.lastIndexOf('}');
+      if (firstBrace != -1 && lastBrace != -1 && lastBrace > firstBrace) {
+        cleanJson = cleanJson.substring(firstBrace, lastBrace + 1).trim();
+      }
+
+      final Map<String, dynamic> jsonMap = jsonDecode(cleanJson);
+      return ChallengeEvaluationResult.fromJson(jsonMap);
+    } else {
+      throw Exception("فشل تقييم الكود: HTTP ${response.statusCode}");
     }
   }
 }

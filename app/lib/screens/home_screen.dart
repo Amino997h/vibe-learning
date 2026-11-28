@@ -254,44 +254,31 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(width: 6),
 
-            // XP (Lightning - أزرق سماوي لامع)
+            // XP (Lightning - أزرق سماوي أهدأ وأدكن بدون لمعان)
             Container(
               height: 36,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: palette.isDark ? const Color(0xFF0B253A) : const Color(0xFFE0F7FE),
+                color: palette.cardBg,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: const Color(0xFF00D4FF),
+                  color: palette.border,
                   width: 1.5,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF00D4FF).withOpacity(palette.isDark ? 0.35 : 0.25),
-                    blurRadius: 8,
-                    spreadRadius: 1,
-                  ),
-                ],
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(
                     Icons.bolt_rounded,
-                    color: Color(0xFF00D4FF),
-                    size: 20,
-                    shadows: [
-                      Shadow(
-                        color: Color(0xFF00BFFF),
-                        blurRadius: 6,
-                      ),
-                    ],
+                    color: Color(0xFF0284C7), // أزرق سماوي داكن ومريح
+                    size: 19,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     '$_totalXp',
                     style: TextStyle(
-                      color: palette.isDark ? const Color(0xFF38E1FF) : const Color(0xFF0284C7),
+                      color: palette.isDark ? const Color(0xFF38BDF8) : const Color(0xFF0369A1),
                       fontWeight: FontWeight.w800,
                       fontSize: 13,
                     ),
