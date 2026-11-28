@@ -49,41 +49,69 @@ class AuthService {
     }
   }
 
-  /// حفظ المستويات فقط لكل لغة في السحابة
-  /// قاعدة البيانات تحتفظ فقط بالمستوى (مثل A1, A2, B1...) لكل لغة
-  Future<void> saveUserLevels(Map<String, String> languageLevels) async {
+  /// حفظ المستويات ونقاط XP لكل مستخدم في السحابة
+  Future<void> saveUserData({
+    Map<String, String>? languageLevels,
+    int? xp,
+  }) async {
     final user = currentUser;
     if (user == null) return;
 
     try {
-      await _firestore.collection('users').doc(user.uid).set({
-        'levels': languageLevels,
+      final Map<String, dynamic> updateData = {
         'email': user.email,
         'displayName': user.displayName,
         'photoUrl': user.photoURL,
         'lastUpdated': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      };
+      if (languageLevels != null) {
+        updateData['levels'] = languageLevels;
+      }
+      if (xp != null) {
+        updateData['xp'] = xp;
+      }
+
+      await _firestore.collection('users').doc(user.uid).set(
+        updateData,
+        SetOptions(merge: true),
+      );
     } catch (e) {
-      debugPrint('Error saving user levels to Firestore: $e');
+      debugPrint('Error saving user data to Firestore: $e');
     }
   }
 
-  /// قراءة المستويات المحفوظة للمستخدم من السحابة
-  Future<Map<String, String>?> fetchUserLevels() async {
+  /// حفظ المستويات فقط لكل لغة في السحابة (للتوافق)
+  Future<void> saveUserLevels(Map<String, String> languageLevels) async {
+    await saveUserData(languageLevels: languageLevels);
+  }
+
+  /// حفظ نقاط XP فقط في السحابة
+  Future<void> saveUserXp(int xp) async {
+    await saveUserData(xp: xp);
+  }
+
+  /// قراءة بيانات المستخدم (المستويات و XP) من السحابة
+  Future<Map<String, dynamic>?> fetchUserData() async {
     final user = currentUser;
     if (user == null) return null;
 
     try {
       final doc = await _firestore.collection('users').doc(user.uid).get();
       if (doc.exists && doc.data() != null) {
-        final data = doc.data()!;
-        if (data.containsKey('levels') && data['levels'] is Map) {
-          final rawMap = data['levels'] as Map;
-          return rawMap.map((k, v) => MapEntry(k.toString(), v.toString()));
-        }
+        return doc.data();
       }
     } catch (e) {
-      debugPrint('Error fetching user levels from Firestore: $e');
+      debugPrint('Error fetching user data from Firestore: $e');
+    }
+    return null;
+  }
+
+  /// قراءة المستويات المحفوظة للمستخدم من السحابة
+  Future<Map<String, String>?> fetchUserLevels() async {
+    final data = await fetchUserData();
+    if (data != null && data.containsKey('levels') && data['levels'] is Map) {
+      final rawMap = data['levels'] as Map;
+      return rawMap.map((k, v) => MapEntry(k.toString(), v.toString()));
     }
     return null;
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 import '../services/user_service.dart';
 import '../services/theme_provider.dart';
@@ -32,19 +33,38 @@ class _AccountSheetState extends State<AccountSheet> {
       if (!mounted) return;
 
       if (credential != null && credential.user != null) {
-        // فحص ما إذا كان هناك مستويات محفوظة في السحابة
-        final cloudLevels = await AuthService.instance.fetchUserLevels();
+        // فحص ما إذا كان هناك مستويات أو نقاط XP محفوظة في السحابة
+        final cloudData = await AuthService.instance.fetchUserData();
         if (!mounted) return;
 
-        if (cloudLevels != null && cloudLevels.isNotEmpty) {
-          // استرجاع المستويات المحفوظة:
-          // كل لغة ستكون في بداية مستواها المحفوظ (مثلاً إذا كان B1، يبدأ من B1_1)
-          await UserProgressService.restoreCloudLevels(cloudLevels);
+        if (cloudData != null) {
+          // 1. استرجاع نقاط XP المحفوظة في السحابة
+          if (cloudData.containsKey('xp') && cloudData['xp'] is num) {
+            final cloudXp = (cloudData['xp'] as num).toInt();
+            final localXp = await UserProgressService.getXp();
+            // نأخذ القيمة الأكبر أو السحابية
+            if (cloudXp > localXp) {
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setInt('user_total_xp', cloudXp);
+            } else if (localXp > cloudXp) {
+              await AuthService.instance.saveUserXp(localXp);
+            }
+          }
+
+          // 2. استرجاع المستويات المحفوظة:
+          if (cloudData.containsKey('levels') && cloudData['levels'] is Map) {
+            final rawLevels = cloudData['levels'] as Map;
+            final Map<String, String> cloudLevels = rawLevels.map((k, v) => MapEntry(k.toString(), v.toString()));
+            if (cloudLevels.isNotEmpty) {
+              await UserProgressService.restoreCloudLevels(cloudLevels);
+            }
+          }
+
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: const Text(
-                  'تمت مزامنة واسترجاع مستواك بنجاح من السحابة!',
+                  'تمت مزامنة واسترجاع مستواك ونقاط XP بنجاح من السحابة!',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
@@ -55,14 +75,18 @@ class _AccountSheetState extends State<AccountSheet> {
             );
           }
         } else {
-          // رفع المستويات الحالية إلى السحابة لأول مرة
+          // رفع المستويات الحالية ونقاط XP إلى السحابة لأول مرة
           final currentLevels = await UserProgressService.getAllSavedLevels();
-          await AuthService.instance.saveUserLevels(currentLevels);
+          final currentXp = await UserProgressService.getXp();
+          await AuthService.instance.saveUserData(
+            languageLevels: currentLevels,
+            xp: currentXp,
+          );
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: const Text(
-                  'تم تسجيل الدخول وحفظ مستواك الحالي في السحابة!',
+                  'تم تسجيل الدخول وحفظ مستواك ونقاط XP في السحابة!',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),

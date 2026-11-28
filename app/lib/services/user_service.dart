@@ -151,12 +151,18 @@ class UserProgressService {
     return prefs.getInt('user_total_xp') ?? 0;
   }
 
-  // إضافة نقاط XP جديدة
+  // إضافة نقاط XP جديدة وحفظها محلياً وسحابياً إذا كان مسجلاً
   static Future<int> addXp(int amount) async {
     final prefs = await SharedPreferences.getInstance();
     final current = prefs.getInt('user_total_xp') ?? 0;
     final updated = current + amount;
     await prefs.setInt('user_total_xp', updated);
+
+    // مزامنة نقاط XP مع Firebase Firestore مباشرة لتبقى محفوظة
+    if (AuthService.instance.isSignedIn) {
+      AuthService.instance.saveUserXp(updated);
+    }
+
     return updated;
   }
 

@@ -3,8 +3,6 @@ import '../constants/app_constants.dart';
 import '../constants/stations_data.dart';
 import '../services/user_service.dart';
 import '../services/theme_provider.dart';
-import '../services/auth_service.dart';
-import '../widgets/vl_logo_widget.dart';
 import '../widgets/account_sheet.dart';
 import 'language_map_screen.dart';
 
@@ -506,23 +504,27 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // 5. شريط التنقل السفلي (أيقونتان فقط: تعلّم و حسابي)
+  // 5. شريط التنقل السفلي (أيقونتان فقط: تعلّم و حسابي) مع دعم كامل للـ Safe Area
   Widget _buildBottomNav(AppPalette palette) {
     return Container(
-      height: 84,
       decoration: BoxDecoration(
         color: palette.cardBg,
         border: Border(
           top: BorderSide(color: palette.border, width: 1.5),
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _buildNavItem(0, 'تعلّم', Icons.home_rounded, palette),
-          _buildNavItem(1, 'حسابي', Icons.person_rounded, palette),
-        ],
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 65,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _buildNavItem(0, 'تعلّم', Icons.home_rounded, palette),
+              _buildNavItem(1, 'حسابي', Icons.person_rounded, palette),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -547,14 +549,15 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: color, size: 28),
-            const SizedBox(height: 4),
+            Icon(icon, color: color, size: 26),
+            const SizedBox(height: 2),
             Text(
               label,
               style: TextStyle(
                 color: color,
-                fontSize: 13,
+                fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
               ),
             ),
