@@ -172,19 +172,19 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                      color: palette.brandPink.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: const Color(0xFF10B981), width: 1.5),
+                      border: Border.all(color: palette.brandPink, width: 1.5),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.code_rounded, color: Color(0xFF10B981), size: 18),
-                        SizedBox(width: 4),
+                        Icon(Icons.code_rounded, color: palette.brandPink, size: 18),
+                        const SizedBox(width: 4),
                         Text(
-                          'تحدي اليوم',
+                          'تمرّن على الكود',
                           style: TextStyle(
-                            color: Color(0xFF10B981),
+                            color: palette.brandPink,
                             fontWeight: FontWeight.w800,
                             fontSize: 12,
                           ),

@@ -344,7 +344,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'تحدي اليوم البرمجي',
+                'تمرّن على الكود',
                 style: TextStyle(
                   color: palette.textMain,
                   fontWeight: FontWeight.w800,
