@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../models/daily_challenge_model.dart';
 import '../models/station_model.dart';
 import '../constants/app_constants.dart';
@@ -700,7 +700,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                                             Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 20),
                                             SizedBox(width: 8),
                                             Text(
-                                              'فحص الحل - محاولة واحدة (+50 XP)',
+                                              'فحص الحل',
                                               style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
                                             ),
                                           ],
@@ -714,3 +714,4 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     );
   }
 }
+
