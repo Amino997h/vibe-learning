@@ -5,6 +5,7 @@ import '../models/exercise_model.dart';
 import '../models/station_model.dart';
 import '../models/daily_challenge_model.dart';
 import '../constants/app_constants.dart';
+import 'training_rounds_service.dart';
 
 class GeminiApiService {
   // مفتاح Gemini API مُشفّر ومُقسّم لتجاوز حظر GitHub Push Protection ومنع الكشف التلقائي
@@ -23,6 +24,9 @@ class GeminiApiService {
     required LanguageInfo language,
     required String levelKey,
     StationModel? station,
+    int? roundNumber,
+    int? totalRounds,
+    TrainingRoundInfo? roundInfo,
   }) async {
     final random = Random();
     final randomSeed = random.nextInt(90000) + 10000;
@@ -36,9 +40,16 @@ class GeminiApiService {
         ? "المطلوب: توليد 8 تمارين دقيقة وحصرية مخصصة لمحطة (${station.title}) فقط! الموضوع المحدد لهذه المحطة هو: (${station.topicFocus}). لا تخرج عن هذا الموضوع إطلاقاً."
         : "المطلوب: توليد 8 تمارين متنوعة للغة (${language.name}) للمستوى ($levelName).";
 
+    final roundPromptSection = (station != null && roundInfo != null && roundNumber != null && totalRounds != null)
+        ? "\n🎯 التركيز الحصري لهذه الجولة (الجولة $roundNumber من $totalRounds - ${roundInfo.title}):\n"
+          "الهدف التدريبي الدقيق لهذه الجولة: ${roundInfo.focus}\n"
+          "⚠️ قاعدة صارمة للجولة: يجب أن تتمحور جميع التمارين الثمانية حول هدف هذه الجولة تحديداً (${roundInfo.title}: ${roundInfo.focus})، مع الالتزام الكامل بحدود المسموح والمحظور في المحطة.\n"
+        : "";
+
     final prompt = '''
 أنت محرك توليد تمارين برمجية تفاعلية بأسلوب دولينجو.
 $stationPromptHeader
+$roundPromptSection
 لغة البرمجة: (${language.name}) للمستوى ($levelName).
 المنهاج والتركيز المستهدف بدقة: "$curriculum"
 السياق الإبداعي: ($theme)

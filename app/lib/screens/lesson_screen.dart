@@ -6,6 +6,7 @@ import '../services/gemini_api_service.dart';
 import '../services/user_service.dart';
 import '../services/theme_provider.dart';
 import '../services/sound_service.dart';
+import '../services/training_rounds_service.dart';
 import '../widgets/lesson_skeleton_loader.dart';
 import '../widgets/exercises/terminal_code_box.dart';
 import '../widgets/exercises/multiple_choice_exercise_widget.dart';
@@ -76,10 +77,35 @@ class _LessonScreenState extends State<LessonScreen> {
     });
 
     try {
+      int? roundNumber;
+      int? totalRounds;
+      TrainingRoundInfo? roundInfo;
+
+      if (widget.station != null) {
+        await TrainingRoundsService.loadLanguageRounds(widget.language.id);
+        final completions = await UserProgressService.getStationCompletions(
+          widget.language.id,
+          widget.station!.id,
+        );
+        totalRounds = TrainingRoundsService.getTotalRounds(
+          widget.language.id,
+          widget.station!.id,
+        );
+        roundNumber = (completions + 1).clamp(1, totalRounds);
+        roundInfo = TrainingRoundsService.getRoundInfo(
+          widget.language.id,
+          widget.station!.id,
+          roundNumber,
+        );
+      }
+
       final list = await GeminiApiService.generateExercises(
         language: widget.language,
         levelKey: widget.levelKey,
         station: widget.station,
+        roundNumber: roundNumber,
+        totalRounds: totalRounds,
+        roundInfo: roundInfo,
       );
       if (list.isEmpty) throw Exception("لم يتم توليد أي أسئلة");
 
@@ -171,6 +197,10 @@ class _LessonScreenState extends State<LessonScreen> {
 
   void _showGameOverDialog() {
     final palette = ThemeProvider.of(context).palette;
+
+    final totalRounds = widget.station != null
+        ? TrainingRoundsService.getTotalRounds(widget.language.id, widget.station!.id)
+        : 3;
 
     showDialog(
       context: context,
@@ -959,6 +989,10 @@ class _LessonScreenState extends State<LessonScreen> {
       SoundService.playVictory();
     }
 
+    final totalRounds = widget.station != null
+        ? TrainingRoundsService.getTotalRounds(widget.language.id, widget.station!.id)
+        : 3;
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -1018,7 +1052,7 @@ class _LessonScreenState extends State<LessonScreen> {
               Text(
                 fullyMastered
                     ? '🎉 خُتمت المحطة بالكامل!'
-                    : '👏 أحسنت! تقدم رائع ($timesDone/3)',
+                    : '👏 أحسنت! تقدم رائع ($timesDone/$totalRounds)',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
@@ -1037,7 +1071,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: List.generate(3, (starIdx) {
+                  children: List.generate(totalRounds, (starIdx) {
                     final isEarned = starIdx < timesDone;
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1104,7 +1138,7 @@ class _LessonScreenState extends State<LessonScreen> {
                     _loadExercises();
                   },
                   child: Text(
-                    'بدء الجولة التالية الآن (${timesDone + 1}/3) ↻',
+                    'بدء الجولة التالية الآن (${timesDone + 1}/$totalRounds) ↻',
                     style: TextStyle(
                       color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
                       fontWeight: FontWeight.w700,

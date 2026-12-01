@@ -4,6 +4,7 @@ import '../constants/app_constants.dart';
 import '../constants/stations_data.dart';
 import '../models/station_model.dart';
 import 'auth_service.dart';
+import 'training_rounds_service.dart';
 
 class LanguageProgress {
   final String level; // 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'
@@ -79,18 +80,20 @@ class UserProgressService {
     return map;
   }
 
-  // تسجيل إكمال جولة في محطة بنجاح (يزيد العداد 1 حتى 3)
-  // يعيد: هل تم ختم المحطة بالكامل (وصلت لـ 3 مرات)؟
+  // تسجيل إكمال جولة في محطة بنجاح (يزيد العداد 1 حتى totalRounds الخاص بالمحطة)
+  // يعيد: هل تم ختم المحطة بالكامل؟
   static Future<bool> recordStationCompletion(String languageId, StationModel station) async {
+    await TrainingRoundsService.loadLanguageRounds(languageId);
+    final totalRounds = TrainingRoundsService.getTotalRounds(languageId, station.id);
     final prefs = await SharedPreferences.getInstance();
     final key = 'station_count_${languageId}_${station.id}';
     int current = prefs.getInt(key) ?? 0;
-    current = (current + 1).clamp(0, requiredCompletionsPerStation);
+    current = (current + 1).clamp(0, totalRounds);
     await prefs.setInt(key, current);
 
-    // إذا وصلت لـ 3، نضيفها لقائمة المحطات المختومة إن لم تكن مضافة
+    // إذا وصلت للحد المطلوب، نضيفها لقائمة المحطات المختومة إن لم تكن مضافة
     bool newlyCompleted = false;
-    if (current >= requiredCompletionsPerStation) {
+    if (current >= totalRounds) {
       final completedList = prefs.getStringList('completed_stations_$languageId') ?? [];
       if (!completedList.contains(station.id)) {
         completedList.add(station.id);
@@ -292,12 +295,14 @@ class UserProgressService {
       final allStations = StationsData.getStationsForLanguage(languageId);
       final List<String> completedList = [];
 
+      await TrainingRoundsService.loadLanguageRounds(languageId);
       for (final station in allStations) {
         final stationLevelIdx = levelOrder.indexOf(station.level);
         if (stationLevelIdx < targetIdx) {
           // محطة سابقة -> مكتملة بالكامل
           completedList.add(station.id);
-          await prefs.setInt('station_count_${languageId}_${station.id}', 3);
+          final totalRounds = TrainingRoundsService.getTotalRounds(languageId, station.id);
+          await prefs.setInt('station_count_${languageId}_${station.id}', totalRounds);
         } else {
           // محطة في المستوى الحالي أو أعلى -> تبدأ من الصفر
           await prefs.remove('station_count_${languageId}_${station.id}');

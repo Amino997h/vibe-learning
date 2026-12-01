@@ -5,6 +5,7 @@ import '../constants/stations_data.dart';
 import '../models/station_model.dart';
 import '../services/user_service.dart';
 import '../services/theme_provider.dart';
+import '../services/training_rounds_service.dart';
 import 'lesson_screen.dart';
 import 'daily_challenge_screen.dart';
 
@@ -43,6 +44,7 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
   Future<void> _loadProgressAndStations() async {
     setState(() => _isLoading = true);
 
+    await TrainingRoundsService.loadLanguageRounds(widget.language.id);
     final stations = StationsData.getStationsForLanguage(widget.language.id);
     final completed = await UserProgressService.getCompletedStations(widget.language.id);
     final completions = await UserProgressService.getAllStationCompletions(widget.language.id);
@@ -390,7 +392,8 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
     }
 
     final double nodeSize = station.isCheckpoint ? 86 : 76;
-    final progressFraction = (completions / 3.0).clamp(0.0, 1.0);
+    final totalRounds = TrainingRoundsService.getTotalRounds(widget.language.id, station.id);
+    final progressFraction = (completions / totalRounds).clamp(0.0, 1.0);
 
     return Column(
       children: [
@@ -420,7 +423,7 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
                       const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 16),
                       const SizedBox(width: 4),
                       Text(
-                        'ابدأ الآن ($completions/3)',
+                        'ابدأ الآن ($completions/$totalRounds)',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -520,7 +523,7 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
                               ],
                             ),
                             child: Text(
-                              '$completions/3',
+                              '$completions/$totalRounds',
                               style: const TextStyle(
                                 fontFamily: 'JetBrains Mono',
                                 color: Colors.white,
