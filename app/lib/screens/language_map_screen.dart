@@ -218,7 +218,10 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
 
   // فاصل بصري كبير متصل بين المستويات (A1، A2، إلخ) داخل الخريطة المتصلة الواحدة
   Widget _buildLevelSeparator(String level, AppPalette palette, bool isDark) {
-    final levelTitle = AppConstants.levels[level] ?? 'المستوى $level';
+    final rawTitle = AppConstants.levels[level] ?? 'المستوى $level';
+    final cleanTitle = rawTitle
+        .replaceFirst(RegExp('^$level\\s*[:\\-–]?\\s*'), '')
+        .trim();
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 20),
@@ -243,7 +246,7 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: palette.brandPink,
               borderRadius: BorderRadius.circular(10),
@@ -258,6 +261,21 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
               ),
             ),
           ),
+          if (cleanTitle.isNotEmpty) ...[
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                cleanTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: palette.textMain,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13.5,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
