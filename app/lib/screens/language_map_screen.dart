@@ -112,35 +112,13 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
             icon: Icon(Icons.arrow_back_ios_new_rounded, color: palette.textMain),
             onPressed: () => Navigator.pop(context),
           ),
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: palette.brandPink.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  widget.language.mono,
-                  style: TextStyle(
-                    fontFamily: 'JetBrains Mono',
-                    fontWeight: FontWeight.w800,
-                    color: palette.brandPink,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                widget.language.name,
-                style: TextStyle(
-                  color: palette.textMain,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 19,
-                ),
-              ),
-            ],
+          title: Text(
+            widget.language.name,
+            style: TextStyle(
+              color: palette.textMain,
+              fontWeight: FontWeight.w800,
+              fontSize: 19,
+            ),
           ),
           centerTitle: true,
           actions: [
@@ -172,27 +150,13 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
                   },
                   borderRadius: BorderRadius.circular(999),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: palette.brandPink.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(999),
+                      shape: BoxShape.circle,
                       border: Border.all(color: palette.brandPink, width: 1.5),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.code_rounded, color: palette.brandPink, size: 18),
-                        const SizedBox(width: 4),
-                        Text(
-                          'تمرّن على الكود',
-                          style: TextStyle(
-                            color: palette.brandPink,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
+                    child: Icon(Icons.code_rounded, color: palette.brandPink, size: 19),
                   ),
                 ),
               ),
@@ -279,7 +243,7 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
             decoration: BoxDecoration(
               color: palette.brandPink,
               borderRadius: BorderRadius.circular(10),
@@ -291,19 +255,6 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
                 color: Colors.white,
                 fontWeight: FontWeight.w900,
                 fontSize: 14,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              levelTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: palette.textMain,
-                fontWeight: FontWeight.w800,
-                fontSize: 13.5,
               ),
             ),
           ),

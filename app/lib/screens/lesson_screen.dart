@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import '../models/exercise_model.dart';
 import '../models/station_model.dart';
@@ -37,6 +38,7 @@ class _LessonScreenState extends State<LessonScreen> {
   String? _errorMessage;
   List<ExerciseModel> _exercises = [];
   int _currentIndex = 0;
+  String _currentRoundTitle = '';
 
   // Hearts System (2 hearts)
   int _hearts = 2;
@@ -91,13 +93,19 @@ class _LessonScreenState extends State<LessonScreen> {
           widget.language.id,
           widget.station!.id,
         );
-        roundNumber = (completions + 1).clamp(1, totalRounds);
+        roundNumber = (completions >= totalRounds)
+            ? (Random().nextInt(totalRounds) + 1)
+            : (completions + 1).clamp(1, totalRounds);
         roundInfo = TrainingRoundsService.getRoundInfo(
           widget.language.id,
           widget.station!.id,
           roundNumber,
         );
       }
+
+      final resolvedTitle = (roundInfo != null && roundInfo.title.isNotEmpty)
+          ? roundInfo.title
+          : (widget.station?.title ?? '${widget.language.name} · ${widget.levelKey}');
 
       final list = await GeminiApiService.generateExercises(
         language: widget.language,
@@ -113,6 +121,7 @@ class _LessonScreenState extends State<LessonScreen> {
         setState(() {
           _exercises = list;
           _currentIndex = 0;
+          _currentRoundTitle = resolvedTitle;
           _hearts = 2; // Reset hearts on new session
           _isLoading = false;
           _resetExerciseState();
@@ -776,7 +785,9 @@ class _LessonScreenState extends State<LessonScreen> {
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
-                                  '${widget.language.name} · ${widget.levelKey}',
+                                  _currentRoundTitle.isNotEmpty
+                                      ? _currentRoundTitle
+                                      : (widget.station?.title ?? '${widget.language.name} · ${widget.levelKey}'),
                                   style: TextStyle(
                                     color: palette.textMuted,
                                     fontWeight: FontWeight.w600,
@@ -1090,8 +1101,8 @@ class _LessonScreenState extends State<LessonScreen> {
               Text(
                 widget.station != null
                     ? (fullyMastered
-                        ? 'إنجاز استثنائي! لقد أتقنت هذه المحطة بنسبة 100% وأكملت جولاتها الثلاث.\nتم فتح المحطة التالية لك في الخريطة لتواصل رحلتك البرمجية!'
-                        : 'أتممت الجولة ($timesDone من أصل 3) بنجاح واكتسبت 30 نقطة خبرة إضافية!\nأكمل ${3 - timesDone} ${3 - timesDone == 1 ? 'جولة متبقية' : 'جولات متبقية'} لختم هذه المحطة وفتح المحطة القادمة.')
+                        ? 'إنجاز استثنائي! لقد أتقنت هذه المحطة بنسبة 100% وأكملت جميع جولاتها ($totalRounds).\nتم فتح المحطة التالية لك في الخريطة لتواصل رحلتك البرمجية!'
+                        : 'أتممت الجولة ($timesDone من أصل $totalRounds) بنجاح واكتسبت 30 نقطة خبرة إضافية!\nأكمل ${totalRounds - timesDone} ${totalRounds - timesDone == 1 ? 'جولة متبقية' : 'جولات متبقية'} لختم هذه المحطة وفتح المحطة القادمة.')
                     : 'عمل رائع! أنهيت سلسلة تمارين ${widget.language.name} لمستوى ${widget.levelKey} بنجاح واكتسبت المهارة المطلوبة.',
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
