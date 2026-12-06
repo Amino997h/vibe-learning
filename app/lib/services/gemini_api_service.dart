@@ -27,6 +27,7 @@ class GeminiApiService {
     int? roundNumber,
     int? totalRounds,
     TrainingRoundInfo? roundInfo,
+    bool isEnglish = false,
   }) async {
     final random = Random();
     final randomSeed = random.nextInt(90000) + 10000;
@@ -46,10 +47,14 @@ class GeminiApiService {
           "⚠️ قاعدة صارمة للجولة: يجب أن تتمحور جميع التمارين الثمانية حول هدف هذه الجولة تحديداً (${roundInfo.title}: ${roundInfo.focus})، مع الالتزام الكامل بحدود المسموح والمحظور في المحطة.\n"
         : "";
 
+    final langInstruction = isEnglish
+        ? "\n🌐 لغة الواجهة والشرح: جميع الأسئلة (question)، والشروحات (explanation)، والمفاهيم في (pairs) يجب أن تكون **بالإنجليزية الواضحة (English)** بالكامل."
+        : "";
+
     final prompt = '''
 أنت محرك توليد تمارين برمجية تفاعلية بأسلوب دولينجو.
 $stationPromptHeader
-$roundPromptSection
+$roundPromptSection$langInstruction
 لغة البرمجة: (${language.name}) للمستوى ($levelName).
 المنهاج والتركيز المستهدف بدقة: "$curriculum"
 السياق الإبداعي: ($theme)

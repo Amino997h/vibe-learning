@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'services/theme_provider.dart';
+import 'services/locale_provider.dart';
 import 'services/sound_service.dart';
 import 'screens/home_screen.dart';
 
@@ -15,8 +16,10 @@ void main() async {
   SoundService.init();
 
   runApp(
-    const ThemeProviderWidget(
-      child: CodeDuolingoApp(),
+    const LocaleProviderWidget(
+      child: ThemeProviderWidget(
+        child: CodeDuolingoApp(),
+      ),
     ),
   );
 }

@@ -5,6 +5,7 @@ import '../constants/stations_data.dart';
 import '../models/station_model.dart';
 import '../services/user_service.dart';
 import '../services/theme_provider.dart';
+import '../services/locale_provider.dart';
 import '../services/training_rounds_service.dart';
 import 'lesson_screen.dart';
 import 'daily_challenge_screen.dart';
@@ -102,7 +103,7 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
     final isDark = themeProvider.isDark;
 
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: LocaleProvider.of(context).textDirection,
       child: Scaffold(
         backgroundColor: palette.background,
         appBar: AppBar(

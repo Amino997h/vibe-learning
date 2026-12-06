@@ -6,6 +6,7 @@ import '../constants/app_constants.dart';
 import '../services/gemini_api_service.dart';
 import '../services/user_service.dart';
 import '../services/theme_provider.dart';
+import '../services/locale_provider.dart';
 import '../services/sound_service.dart';
 import '../services/training_rounds_service.dart';
 import '../widgets/lesson_skeleton_loader.dart';
@@ -107,6 +108,7 @@ class _LessonScreenState extends State<LessonScreen> {
           ? roundInfo.title
           : (widget.station?.title ?? '${widget.language.name} · ${widget.levelKey}');
 
+      final isEnglish = LocaleProvider.of(context).isEnglish;
       final list = await GeminiApiService.generateExercises(
         language: widget.language,
         levelKey: widget.levelKey,
@@ -114,6 +116,7 @@ class _LessonScreenState extends State<LessonScreen> {
         roundNumber: roundNumber,
         totalRounds: totalRounds,
         roundInfo: roundInfo,
+        isEnglish: isEnglish,
       );
       if (list.isEmpty) throw Exception("لم يتم توليد أي أسئلة");
 

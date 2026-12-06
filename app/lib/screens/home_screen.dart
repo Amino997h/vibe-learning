@@ -5,6 +5,7 @@ import '../constants/stations_data.dart';
 import '../services/user_service.dart';
 import '../services/auth_service.dart';
 import '../services/theme_provider.dart';
+import '../services/locale_provider.dart';
 import '../widgets/account_sheet.dart';
 import 'language_map_screen.dart';
 
@@ -132,11 +133,12 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final themeProvider = ThemeProvider.of(context);
+    final locale = LocaleProvider.of(context);
     final palette = themeProvider.palette;
     final isDark = themeProvider.isDark;
 
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: locale.textDirection,
       child: Scaffold(
         backgroundColor: palette.background,
         bottomNavigationBar: _buildBottomNav(palette),
@@ -197,10 +199,47 @@ class _HomeScreenState extends State<HomeScreen> {
           fit: BoxFit.contain,
         ),
 
-        // إحصائيات السلسلة و XP وزر تبديل الوضع
+        // إحصائيات السلسلة و XP وزر تبديل الوضع واللغة
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // زر تبديل اللغة (عربي / إنجليزي)
+            InkWell(
+              onTap: () => LocaleProvider.of(context).toggleLocale(),
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: palette.cardBg,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: palette.border, width: 1.5),
+                ),
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.language_rounded,
+                      color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      LocaleProvider.of(context).isEnglish ? 'AR' : 'EN',
+                      style: TextStyle(
+                        fontFamily: 'JetBrains Mono',
+                        color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+
             // زر تبديل الوضع (نهاري / ليلي)
             InkWell(
               onTap: () => themeProvider.toggleTheme(),
@@ -603,8 +642,8 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildNavItem(0, 'تعلّم', Icons.home_rounded, palette),
-              _buildNavItem(1, 'حسابي', Icons.person_rounded, palette),
+              _buildNavItem(0, LocaleProvider.of(context).t('تعلّم', 'Learn'), Icons.home_rounded, palette),
+              _buildNavItem(1, LocaleProvider.of(context).t('حسابي', 'Profile'), Icons.person_rounded, palette),
             ],
           ),
         ),
