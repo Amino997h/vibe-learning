@@ -217,6 +217,7 @@ $roundPromptSection$langInstruction
     required String levelKey,
     required List<StationModel> completedStations,
     required StationModel currentStation,
+    bool isEnglish = false,
   }) async {
     final completedTopics = completedStations.map((s) => s.title).join('، ');
     final currentTopic = "${currentStation.title}: ${currentStation.topicFocus}";
@@ -238,7 +239,7 @@ $roundPromptSection$langInstruction
    - يجب أن تشرح في حقل "task" المطلوب البرمجي بكل وضوح وتفصيل: اذكر أسماء المتغيرات المقترحة، والشروط بوضوح، **والنصوص الحرفية الدقيقة المطلوب طباعتها** في كل حالة (مثال: إذا كان العمر 12 أو أكثر اطبع بالضبط 'Welcome to Wonderland' وإذا لم يكن كذلك اطبع 'Access Denied').
    - في حقل "outputExample": اكتب بوضوح تام ما الذي يجب أن يظهر على الشاشة كمخرجات للبرنامج (مثلاً: Welcome to Wonderland).
 4. جميع الأكواد (starterCode وأي رموز داخل الكود) يجب أن تكون بالإنجليزية 100% بدون أي حرف عربي.
-5. النصوص والشروحات والتلميحات باللغة العربية الواضحة والمشجعة.
+5. ${isEnglish ? 'CRITICAL: All text fields (title, story, task, hints) MUST be written strictly in clear English (NOT Arabic).' : 'النصوص والشروحات والتلميحات باللغة العربية الواضحة والمشجعة.'}
 
 أرجع فقط كائن JSON خالصاً بهذا الشكل الدقيق بدون علامات ماركداون:
 {
@@ -302,9 +303,11 @@ $roundPromptSection$langInstruction
   static Future<ChallengeEvaluationResult> evaluateChallengeSolution({
     required DailyChallengeModel challenge,
     required String userCode,
+    bool isEnglish = false,
   }) async {
     final prompt = '''
 أنت مرشد برمجي ذكي ومعلم خبير (AI Code Mentor).
+${isEnglish ? 'CRITICAL: Write all feedback fields (praise, feedback) strictly in clear English (NOT Arabic).' : ''}
 مهمتك: مراجعة وتقييم كود كتبه طالب في لغة (${challenge.languageName}) لحل هذا التحدي:
 
 [تحدي اليوم]: ${challenge.title}

@@ -219,10 +219,13 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
 
   // فاصل بصري كبير متصل بين المستويات (A1، A2، إلخ) داخل الخريطة المتصلة الواحدة
   Widget _buildLevelSeparator(String level, AppPalette palette, bool isDark) {
+    final isEn = LocaleProvider.of(context).isEnglish;
     final rawTitle = AppConstants.levels[level] ?? 'المستوى $level';
-    final cleanTitle = rawTitle
-        .replaceFirst(RegExp('^$level\\s*[:\\-–]?\\s*'), '')
-        .trim();
+    final cleanTitle = isEn
+        ? 'Level $level'
+        : rawTitle
+            .replaceFirst(RegExp('^$level\\s*[:\\-–]?\\s*'), '')
+            .trim();
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 20),
@@ -393,7 +396,10 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
                       const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 16),
                       const SizedBox(width: 4),
                       Text(
-                        'ابدأ الآن ($completions/$totalRounds)',
+                        LocaleProvider.of(context).t(
+                          'ابدأ الآن ($completions/$totalRounds)',
+                          'Start ($completions/$totalRounds)',
+                        ),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -409,9 +415,12 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
                 onTap: () {
                   if (!isUnlocked) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         content: Text(
-                          'المحطة مغلقة 🔒! عليك ختم المحطات السابقة 3 مرات لفتحها.',
+                          LocaleProvider.of(context).t(
+                            'المحطة مغلقة 🔒! عليك ختم المحطات السابقة لفتحها.',
+                            'Station locked 🔒! Complete previous stations first.',
+                          ),
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         backgroundColor: Color(0xFFDC2626),

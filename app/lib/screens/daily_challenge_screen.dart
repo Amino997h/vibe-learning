@@ -4,6 +4,7 @@ import '../models/station_model.dart';
 import '../constants/app_constants.dart';
 import '../services/gemini_api_service.dart';
 import '../services/theme_provider.dart';
+import '../services/locale_provider.dart';
 import '../services/user_service.dart';
 import '../services/sound_service.dart';
 
@@ -64,11 +65,13 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     });
 
     try {
+      final isEnglish = LocaleProvider.of(context).isEnglish;
       final challenge = await GeminiApiService.generateDailyChallenge(
         language: widget.language,
         levelKey: widget.levelKey,
         completedStations: widget.completedStations,
         currentStation: widget.currentStation,
+        isEnglish: isEnglish,
       );
 
       if (mounted) {
@@ -111,9 +114,11 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     FocusScope.of(context).unfocus();
 
     try {
+      final isEnglish = LocaleProvider.of(context).isEnglish;
       final result = await GeminiApiService.evaluateChallengeSolution(
         challenge: _challenge!,
         userCode: code,
+        isEnglish: isEnglish,
       );
 
       if (mounted) {
@@ -321,7 +326,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     final palette = themeProvider.palette;
 
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: LocaleProvider.of(context).textDirection,
       child: Scaffold(
         backgroundColor: palette.background,
         appBar: AppBar(
@@ -344,7 +349,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'تمرّن على الكود',
+                LocaleProvider.of(context).t('تمرّن على الكود', 'Practice Code'),
                 style: TextStyle(
                   color: palette.textMain,
                   fontWeight: FontWeight.w800,
@@ -462,7 +467,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'المطلوب:',
+                                          LocaleProvider.of(context).t('المطلوب:', 'Task:'),
                                           style: TextStyle(
                                             color: palette.brandPink,
                                             fontWeight: FontWeight.w800,
@@ -503,7 +508,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'اكتب الكود بيدك:',
+                                  LocaleProvider.of(context).t('اكتب الكود بيدك:', 'Write your code:'),
                                   style: TextStyle(
                                     color: palette.textMain,
                                     fontWeight: FontWeight.w800,
@@ -694,14 +699,14 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                                             ),
                                           ],
                                         )
-                                      : const Row(
+                                      : Row(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 20),
-                                            SizedBox(width: 8),
+                                            const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 20),
+                                            const SizedBox(width: 8),
                                             Text(
-                                              'فحص الحل',
-                                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+                                              LocaleProvider.of(context).t('فحص الحل', 'Check Solution'),
+                                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
                                             ),
                                           ],
                                         ),

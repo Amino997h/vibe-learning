@@ -41,6 +41,8 @@ class _LessonScreenState extends State<LessonScreen> {
   int _currentIndex = 0;
   String _currentRoundTitle = '';
 
+  String _t(String ar, String en) => LocaleProvider.of(context).t(ar, en);
+
   // Hearts System (2 hearts)
   int _hearts = 2;
 
@@ -178,7 +180,9 @@ class _LessonScreenState extends State<LessonScreen> {
       }
       _feedbackDesc = explanation.isNotEmpty
           ? explanation
-          : (correct ? 'إجابة ممتازة ودقيقة!' : 'الحل الصحيح هو: $answerText');
+          : (correct
+              ? _t('إجابة ممتازة ودقيقة!', 'Excellent and accurate!')
+              : _t('الحل الصحيح هو: $answerText', 'Correct answer: $answerText'));
     });
 
     // تشغيل مؤثر الإجابة فورياً
@@ -229,7 +233,7 @@ class _LessonScreenState extends State<LessonScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                'نفدت المحاولات!',
+                _t('نفدت المحاولات!', 'Out of hearts!'),
                 style: TextStyle(
                   color: palette.error,
                   fontWeight: FontWeight.bold,
@@ -258,8 +262,8 @@ class _LessonScreenState extends State<LessonScreen> {
               Navigator.pop(ctx);
               _loadExercises(); // إعادة الدرس من البداية
             },
-            child: const Text(
-              'إعادة المحطة من البداية ↻',
+            child: Text(
+              _t('إعادة المحطة من البداية ↻', 'Restart Round ↻'),
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
             ),
           ),
@@ -271,7 +275,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 Navigator.pop(context); // الخروج إلى الخريطة
               },
               child: Text(
-                'العودة للخريطة 🗺️',
+                _t('العودة للخريطة 🗺️', 'Back to Map 🗺️'),
                 style: TextStyle(color: palette.textMuted),
               ),
             ),
@@ -887,8 +891,8 @@ class _LessonScreenState extends State<LessonScreen> {
                                 const SizedBox(width: 10),
                                 Text(
                                   _isCorrect
-                                      ? 'أحسنت! 🎉'
-                                      : 'ليست الإجابة الصحيحة',
+                                      ? _t('أحسنت! 🎉', 'Well done! 🎉')
+                                      : _t('ليست الإجابة الصحيحة', 'Not quite right'),
                                   style: TextStyle(
                                     color: _isCorrect
                                         ? palette.successText
@@ -957,7 +961,7 @@ class _LessonScreenState extends State<LessonScreen> {
                         ),
                         onPressed: _onMainActionPressed,
                         child: Text(
-                          _isAnswered ? 'متابعة' : 'تحقق من الإجابة',
+                          _isAnswered ? _t('متابعة', 'Continue') : _t('تحقق من الإجابة', 'Check Answer'),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -1065,8 +1069,8 @@ class _LessonScreenState extends State<LessonScreen> {
               // العنوان الرئيسي
               Text(
                 fullyMastered
-                    ? '🎉 خُتمت المحطة بالكامل!'
-                    : '👏 أحسنت! تقدم رائع ($timesDone/$totalRounds)',
+                    ? _t('🎉 خُتمت المحطة بالكامل!', '🎉 Station Mastered!')
+                    : _t('👏 أحسنت! تقدم رائع ($timesDone/$totalRounds)', '👏 Great job! ($timesDone/$totalRounds)'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
@@ -1104,9 +1108,18 @@ class _LessonScreenState extends State<LessonScreen> {
               Text(
                 widget.station != null
                     ? (fullyMastered
-                        ? 'إنجاز استثنائي! لقد أتقنت هذه المحطة بنسبة 100% وأكملت جميع جولاتها ($totalRounds).\nتم فتح المحطة التالية لك في الخريطة لتواصل رحلتك البرمجية!'
-                        : 'أتممت الجولة ($timesDone من أصل $totalRounds) بنجاح واكتسبت 30 نقطة خبرة إضافية!\nأكمل ${totalRounds - timesDone} ${totalRounds - timesDone == 1 ? 'جولة متبقية' : 'جولات متبقية'} لختم هذه المحطة وفتح المحطة القادمة.')
-                    : 'عمل رائع! أنهيت سلسلة تمارين ${widget.language.name} لمستوى ${widget.levelKey} بنجاح واكتسبت المهارة المطلوبة.',
+                        ? _t(
+                            'إنجاز استثنائي! لقد أتقنت هذه المحطة بنسبة 100% وأكملت جميع جولاتها ($totalRounds).\nتم فتح المحطة التالية لك في الخريطة لتواصل رحلتك البرمجية!',
+                            'Amazing! You mastered 100% of this station ($totalRounds rounds).\nThe next station is now unlocked on your map!',
+                          )
+                        : _t(
+                            'أتممت الجولة ($timesDone من أصل $totalRounds) بنجاح واكتسبت 30 نقطة خبرة إضافية!\nأكمل ${totalRounds - timesDone} ${totalRounds - timesDone == 1 ? 'جولة متبقية' : 'جولات متبقية'} لختم هذه المحطة وفتح المحطة القادمة.',
+                            'Completed round $timesDone of $totalRounds and earned +30 XP!\nComplete ${totalRounds - timesDone} more ${totalRounds - timesDone == 1 ? 'round' : 'rounds'} to master this station.',
+                          ))
+                    : _t(
+                        'عمل رائع! أنهيت سلسلة تمارين ${widget.language.name} لمستوى ${widget.levelKey} بنجاح واكتسبت المهارة المطلوبة.',
+                        'Great work! You completed ${widget.language.name} (${widget.levelKey}) exercises successfully.',
+                      ),
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
@@ -1133,8 +1146,8 @@ class _LessonScreenState extends State<LessonScreen> {
                   Navigator.pop(ctx);
                   Navigator.pop(context); // العودة للخريطة للاحتفال وتحديث الحالة
                 },
-                child: const Text(
-                  'العودة إلى خريطة المحطات 🗺️',
+                child: Text(
+                  _t('العودة إلى خريطة المحطات 🗺️', 'Back to Map 🗺️'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -1152,7 +1165,7 @@ class _LessonScreenState extends State<LessonScreen> {
                     _loadExercises();
                   },
                   child: Text(
-                    'بدء الجولة التالية الآن (${timesDone + 1}/$totalRounds) ↻',
+                    _t('بدء الجولة التالية الآن (${timesDone + 1}/$totalRounds) ↻', 'Start Next Round (${timesDone + 1}/$totalRounds) ↻'),
                     style: TextStyle(
                       color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
                       fontWeight: FontWeight.w700,

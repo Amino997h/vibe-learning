@@ -407,7 +407,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
-                            'المستوى ${progress.level}',
+                            LocaleProvider.of(context).t(
+                              'المستوى ${progress.level}',
+                              'Level ${progress.level}',
+                            ),
                             style: TextStyle(
                               color: textColor,
                               fontSize: 12,
@@ -420,8 +423,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 4),
                     Text(
                       remainingInLevel == 0
-                          ? 'ختمت كل محطات المستوى ${progress.level}!'
-                          : 'بقي $remainingInLevel من أصل $totalInLevel لختم المستوى ${progress.level}',
+                          ? LocaleProvider.of(context).t(
+                              'ختمت كل محطات المستوى ${progress.level}!',
+                              'Completed all ${progress.level} stations!',
+                            )
+                          : LocaleProvider.of(context).t(
+                              'بقي $remainingInLevel من أصل $totalInLevel لختم المستوى ${progress.level}',
+                              '$remainingInLevel of $totalInLevel left for ${progress.level}',
+                            ),
                       style: TextStyle(
                         color: textColor.withValues(alpha: 0.8),
                         fontSize: 12.5,
@@ -457,8 +466,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
-              child: const Text(
-                'تابع التعلّم',
+              child: Text(
+                LocaleProvider.of(context).t('تابع التعلّم', 'Continue'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -601,7 +610,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      remainingInLevel == 0 ? 'مكتمل 🏆' : 'بقي $remainingInLevel محطات',
+                      remainingInLevel == 0
+                          ? LocaleProvider.of(context).t('مكتمل 🏆', 'Done 🏆')
+                          : LocaleProvider.of(context).t('بقي $remainingInLevel محطات', '$remainingInLevel left'),
                       style: TextStyle(
                         color: remainingInLevel == 0 ? palette.successText : palette.textMuted,
                         fontSize: 11.5,
