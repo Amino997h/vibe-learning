@@ -46,7 +46,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   @override
   void initState() {
     super.initState();
-    _loadChallenge();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadChallenge();
+    });
   }
 
   @override
