@@ -536,7 +536,9 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
                 child: Column(
                   children: [
                     Text(
-                      station.title,
+                      LocaleProvider.of(context).isEnglish
+                          ? (station.isCheckpoint ? 'Checkpoint ${station.level}' : 'Lesson ${station.order}')
+                          : station.title,
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -547,7 +549,11 @@ class _LanguageMapScreenState extends State<LanguageMapScreen> {
                       ),
                     ),
                     Text(
-                      station.description,
+                      LocaleProvider.of(context).isEnglish
+                          ? (station.isCheckpoint
+                              ? 'Mastery exam for level ${station.level}'
+                              : 'Practice ${widget.language.name} (${station.level})')
+                          : station.description,
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

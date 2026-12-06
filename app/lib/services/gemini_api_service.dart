@@ -48,7 +48,7 @@ class GeminiApiService {
         : "";
 
     final langInstruction = isEnglish
-        ? "\n🌐 لغة الواجهة والشرح: جميع الأسئلة (question)، والشروحات (explanation)، والمفاهيم في (pairs) يجب أن تكون **بالإنجليزية الواضحة (English)** بالكامل."
+        ? "\nCRITICAL LANGUAGE RULE: The user's app is set to ENGLISH. You MUST write ALL 'question', 'explanation', 'options' (non-code text), and 'pairs' (both keys and values if descriptive) strictly in 100% ENGLISH. ZERO Arabic characters allowed anywhere in the JSON output!"
         : "";
 
     final prompt = '''

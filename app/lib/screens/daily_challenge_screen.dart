@@ -84,7 +84,10 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = 'تعذر تحميل تحدي اليوم، يرجى المحاولة مرة أخرى.';
+          _errorMessage = LocaleProvider.of(context).t(
+            'تعذر تحميل تحدي اليوم، يرجى المحاولة مرة أخرى.',
+            'Failed to load challenge. Please try again.',
+          );
           _isLoading = false;
         });
       }
@@ -141,7 +144,14 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
       if (mounted) {
         setState(() => _isEvaluating = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حدث خطأ أثناء تقييم الكود، حاول مجدداً.')),
+          SnackBar(
+            content: Text(
+              LocaleProvider.of(context).t(
+                'حدث خطأ أثناء تقييم الكود، حاول مجدداً.',
+                'Error evaluating code. Please try again.',
+              ),
+            ),
+          ),
         );
       }
     }
@@ -190,7 +200,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              result.isCorrect ? 'حل ممتاز ومكتمل! 🎉' : 'لم ينجح التحدي ❌',
+                              result.isCorrect
+                                  ? LocaleProvider.of(context).t('حل ممتاز ومكتمل! 🎉', 'Excellent Solution! 🎉')
+                                  : LocaleProvider.of(context).t('لم ينجح التحدي ❌', 'Challenge Failed ❌'),
                               style: TextStyle(
                                 color: palette.textMain,
                                 fontSize: 18,
@@ -199,8 +211,11 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                             ),
                             Text(
                               result.isCorrect
-                                  ? '+50 XP تمت إضافتها لرصيدك!'
-                                  : 'التحدي من محاولة واحدة، تعلّم من الخطأ وحاول في تحدٍ جديد!',
+                                  ? LocaleProvider.of(context).t('+50 XP تمت إضافتها لرصيدك!', '+50 XP added to your balance!')
+                                  : LocaleProvider.of(context).t(
+                                      'التحدي من محاولة واحدة، تعلّم من الخطأ وحاول في تحدٍ جديد!',
+                                      'Single-attempt challenge. Learn from the feedback and try a new one!',
+                                    ),
                               style: TextStyle(
                                 color: result.isCorrect ? const Color(0xFF10B981) : palette.textMuted,
                                 fontWeight: FontWeight.w700,
@@ -242,7 +257,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                   ],
                   if (result.feedback.isNotEmpty) ...[
                     Text(
-                      result.isCorrect ? 'ملاحظات المرشد البرمجي:' : 'سبب عدم نجاح الحل:',
+                      result.isCorrect
+                          ? LocaleProvider.of(context).t('ملاحظات المرشد البرمجي:', 'AI Mentor Feedback:')
+                          : LocaleProvider.of(context).t('سبب عدم نجاح الحل:', 'Why it failed:'),
                       style: TextStyle(
                         color: result.isCorrect ? palette.textMuted : const Color(0xFFEF4444),
                         fontSize: 13,
@@ -262,7 +279,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                   ],
                   if (result.improvedCode.isNotEmpty) ...[
                     Text(
-                      result.isCorrect ? 'الصيغة البرمجية الاحترافية المقترحة:' : 'الحل النموذجي للتعلم منه:',
+                      result.isCorrect
+                          ? LocaleProvider.of(context).t('الصيغة البرمجية الاحترافية المقترحة:', 'Suggested Optimal Solution:')
+                          : LocaleProvider.of(context).t('الحل النموذجي للتعلم منه:', 'Model Solution to Learn From:'),
                       style: TextStyle(
                         color: palette.textMuted,
                         fontSize: 13,
@@ -305,7 +324,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                         const Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
                         const SizedBox(width: 8),
                         Text(
-                          result.isCorrect ? 'تحدٍ يومي آخر (+50 XP)' : 'بدء تحدٍ برمجي جديد',
+                          result.isCorrect
+                              ? LocaleProvider.of(context).t('تحدٍ يومي آخر (+50 XP)', 'Another Challenge (+50 XP)')
+                              : LocaleProvider.of(context).t('بدء تحدٍ برمجي جديد', 'Start New Challenge'),
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
                         ),
                       ],
@@ -375,7 +396,10 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                     CircularProgressIndicator(color: palette.brandPink),
                     const SizedBox(height: 16),
                     Text(
-                      'الذكاء الاصطناعي يصيغ تحديك المخصص بناءً على مستواك...',
+                      LocaleProvider.of(context).t(
+                        'الذكاء الاصطناعي يصيغ تحديك المخصص بناءً على مستواك...',
+                        'AI is crafting a custom challenge for your level...',
+                      ),
                       style: TextStyle(color: palette.textMuted, fontSize: 13, fontWeight: FontWeight.w600),
                     ),
                   ],
@@ -395,7 +419,10 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                           ElevatedButton(
                             onPressed: _loadChallenge,
                             style: ElevatedButton.styleFrom(backgroundColor: palette.brandPink),
-                            child: const Text('إعادة المحاولة', style: TextStyle(color: Colors.white)),
+                            child: Text(
+                              LocaleProvider.of(context).t('إعادة المحاولة', 'Retry'),
+                              style: const TextStyle(color: Colors.white),
+                            ),
                           ),
                         ],
                       ),
@@ -487,7 +514,10 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                                         if (_challenge!.outputExample.isNotEmpty) ...[
                                           const SizedBox(height: 8),
                                           Text(
-                                            'المخرجات المتوقعة: ${_challenge!.outputExample}',
+                                            LocaleProvider.of(context).t(
+                                              'المخرجات المتوقعة: ${_challenge!.outputExample}',
+                                              'Expected Output: ${_challenge!.outputExample}',
+                                            ),
                                             style: TextStyle(
                                               fontFamily: 'JetBrains Mono',
                                               color: palette.textMuted,
@@ -589,7 +619,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                                         ),
                                         decoration: InputDecoration(
                                           border: InputBorder.none,
-                                          hintText: '// اكتب حلك هنا...',
+                                          hintText: LocaleProvider.of(context).t('// اكتب حلك هنا...', '// write your solution here...'),
                                           hintStyle: TextStyle(
                                             fontFamily: 'JetBrains Mono',
                                             color: palette.textDim.withValues(alpha: 0.6),
@@ -662,14 +692,14 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                                     elevation: 2,
                                   ),
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
-                                      SizedBox(width: 8),
+                                      const Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
+                                      const SizedBox(width: 8),
                                       Text(
-                                        'بدء تحدٍ برمجي جديد',
-                                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+                                        LocaleProvider.of(context).t('بدء تحدٍ برمجي جديد', 'Start New Challenge'),
+                                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
                                       ),
                                     ],
                                   ),
@@ -684,18 +714,18 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                                     elevation: 2,
                                   ),
                                   child: _isEvaluating
-                                      ? const Row(
+                                      ? Row(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            SizedBox(
+                                            const SizedBox(
                                               width: 20,
                                               height: 20,
                                               child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                                             ),
-                                            SizedBox(width: 10),
+                                            const SizedBox(width: 10),
                                             Text(
-                                              'المرشد البرمجي يحلل كودك...',
-                                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
+                                              LocaleProvider.of(context).t('المرشد البرمجي يحلل كودك...', 'AI Mentor is analyzing your code...'),
+                                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
                                             ),
                                           ],
                                         )

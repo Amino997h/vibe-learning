@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/theme_provider.dart';
+import '../services/locale_provider.dart';
 
 class LessonSkeletonLoader extends StatefulWidget {
   const LessonSkeletonLoader({super.key});
@@ -213,7 +214,10 @@ class _LessonSkeletonLoaderState extends State<LessonSkeletonLoader>
                           Icon(Icons.auto_awesome_rounded, color: palette.brandDarkPink, size: 20),
                           const SizedBox(width: 10),
                           Text(
-                            'نُجهّز لك تمريناً جديداً بالذكاء الاصطناعي…',
+                            LocaleProvider.of(context).t(
+                              'نُجهّز لك تمريناً جديداً بالذكاء الاصطناعي…',
+                              'Preparing a new AI exercise for you…',
+                            ),
                             style: TextStyle(
                               color: palette.isDark ? palette.brandLightPink : palette.brandDarkPink,
                               fontWeight: FontWeight.w700,
@@ -277,7 +281,7 @@ class _LessonSkeletonLoaderState extends State<LessonSkeletonLoader>
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    'تحقق',
+                    LocaleProvider.of(context).t('تحقق', 'Check'),
                     style: TextStyle(
                       color: palette.textMuted,
                       fontSize: 19,

@@ -106,11 +106,15 @@ class _LessonScreenState extends State<LessonScreen> {
         );
       }
 
-      final resolvedTitle = (roundInfo != null && roundInfo.title.isNotEmpty)
-          ? roundInfo.title
-          : (widget.station?.title ?? '${widget.language.name} · ${widget.levelKey}');
-
       final isEnglish = LocaleProvider.of(context).isEnglish;
+      final resolvedTitle = isEnglish
+          ? (widget.station != null
+              ? 'Lesson ${widget.station!.order}${roundNumber != null ? ' · Round $roundNumber' : ''}'
+              : '${widget.language.name} · ${widget.levelKey}')
+          : ((roundInfo != null && roundInfo.title.isNotEmpty)
+              ? roundInfo.title
+              : (widget.station?.title ?? '${widget.language.name} · ${widget.levelKey}'));
+
       final list = await GeminiApiService.generateExercises(
         language: widget.language,
         levelKey: widget.levelKey,
