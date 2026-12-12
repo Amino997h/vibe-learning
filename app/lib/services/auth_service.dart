@@ -49,10 +49,12 @@ class AuthService {
     }
   }
 
-  /// حفظ المستويات ونقاط XP لكل مستخدم في السحابة
+  /// حفظ المستويات ونقاط XP والمحطات وعدد الجولات لكل مستخدم في السحابة
   Future<void> saveUserData({
     Map<String, String>? languageLevels,
     int? xp,
+    Map<String, List<String>>? completedStations,
+    Map<String, Map<String, int>>? stationCounts,
   }) async {
     final user = currentUser;
     if (user == null) return;
@@ -69,6 +71,12 @@ class AuthService {
       }
       if (xp != null) {
         updateData['xp'] = xp;
+      }
+      if (completedStations != null) {
+        updateData['completedStations'] = completedStations;
+      }
+      if (stationCounts != null) {
+        updateData['stationCounts'] = stationCounts;
       }
 
       await _firestore.collection('users').doc(user.uid).set(

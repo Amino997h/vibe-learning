@@ -103,10 +103,10 @@ class UserProgressService {
     }
 
     // تحديث المستوى العام تلقائياً للغة بناءً على أبعد محطة مفتوحة
-    final newLevel = await updateLanguageLevelBasedOnStations(languageId);
+    await updateLanguageLevelBasedOnStations(languageId);
 
-    // مزامنة المستوى السحابي مع Firebase إذا كان المستخدم مسجلاً
-    _syncLevelToCloud(languageId, newLevel);
+    // مزامنة التقدم الكامل (المستوى + المحطات + عدد الجولات) مع Firebase
+    syncAllProgressToCloud();
 
     return newlyCompleted;
   }
@@ -311,5 +311,119 @@ class UserProgressService {
 
       await prefs.setStringList('completed_stations_$languageId', completedList);
     }
+  }
+
+  /// مزامنة التقدم الكامل (المستويات + XP + المحطات المكتملة + عدد جولات كل محطة) إلى Firebase
+  static Future<void> syncAllProgressToCloud() async {
+    if (!AuthService.instance.isSignedIn) return;
+    final prefs = await SharedPreferences.getInstance();
+
+    final levels = await getAllSavedLevels();
+    final xp = await getXp();
+    final Map<String, List<String>> completedStationsMap = {};
+    final Map<String, Map<String, int>> stationCountsMap = {};
+
+    for (final lang in AppConstants.languages) {
+      final completed = prefs.getStringList('completed_stations_${lang.id}') ?? [];
+      if (completed.isNotEmpty) {
+        completedStationsMap[lang.id] = completed;
+      }
+
+      final allStations = StationsData.getStationsForLanguage(lang.id);
+      final Map<String, int> counts = {};
+      for (final s in allStations) {
+        final c = prefs.getInt('station_count_${lang.id}_${s.id}') ?? 0;
+        if (c > 0) {
+          counts[s.id] = c;
+        }
+      }
+      if (counts.isNotEmpty) {
+        stationCountsMap[lang.id] = counts;
+      }
+    }
+
+    await AuthService.instance.saveUserData(
+      languageLevels: levels,
+      xp: xp,
+      completedStations: completedStationsMap,
+      stationCounts: stationCountsMap,
+    );
+  }
+
+  /// دمج ذكي للتقدم السحابي مع المحلي دون أي تراجع في المستوى أو المحطات أو الجولات
+  static Future<void> mergeCloudProgress(Map<String, dynamic> cloudData) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    // 1. دمج XP (الأكبر دائماً)
+    if (cloudData['xp'] is num) {
+      final cloudXp = (cloudData['xp'] as num).toInt();
+      final localXp = await getXp();
+      if (cloudXp > localXp) {
+        await prefs.setInt('user_total_xp', cloudXp);
+      }
+    }
+
+    final hasDetailedProgress =
+        cloudData['completedStations'] is Map || cloudData['stationCounts'] is Map;
+
+    if (hasDetailedProgress) {
+      final rawCompleted = (cloudData['completedStations'] as Map?) ?? const {};
+      final rawCounts = (cloudData['stationCounts'] as Map?) ?? const {};
+
+      for (final lang in AppConstants.languages) {
+        final langId = lang.id;
+
+        // دمج المحطات المكتملة (اتحاد المحلي + السحابي)
+        final localCompleted =
+            (prefs.getStringList('completed_stations_$langId') ?? []).toSet();
+        final cloudCompletedRaw = rawCompleted[langId];
+        if (cloudCompletedRaw is List) {
+          for (final id in cloudCompletedRaw) {
+            localCompleted.add(id.toString());
+          }
+        }
+        await prefs.setStringList(
+          'completed_stations_$langId',
+          localCompleted.toList(),
+        );
+
+        // دمج عدد الجولات لكل محطة (القيمة الأكبر دائماً)
+        final cloudLangCounts = rawCounts[langId];
+        if (cloudLangCounts is Map) {
+          for (final entry in cloudLangCounts.entries) {
+            final stationId = entry.key.toString();
+            final cloudCount = (entry.value is num) ? (entry.value as num).toInt() : 0;
+            final key = 'station_count_${langId}_$stationId';
+            final localCount = prefs.getInt(key) ?? 0;
+            if (cloudCount > localCount) {
+              await prefs.setInt(key, cloudCount);
+            }
+          }
+        }
+
+        // إعادة حساب المستوى بدقة من المحطات المدمجة
+        await updateLanguageLevelBasedOnStations(langId);
+      }
+    } else if (cloudData['levels'] is Map) {
+      // توافق مع الحسابات القديمة التي تحتوي المستويات فقط: لا نتراجع عن المستوى المحلي الأعلى
+      final rawLevels = cloudData['levels'] as Map;
+      final Map<String, String> levelsToRestore = {};
+      for (final entry in rawLevels.entries) {
+        final langId = entry.key.toString();
+        final cloudLevel = entry.value.toString();
+        final localProg = await getProgress(langId);
+        final cloudIdx = levelOrder.indexOf(cloudLevel);
+        final localIdx = levelOrder.indexOf(localProg.level);
+        if (cloudIdx > localIdx) {
+          levelsToRestore[langId] = cloudLevel;
+        }
+      }
+      if (levelsToRestore.isNotEmpty) {
+        await restoreCloudLevels(levelsToRestore);
+      }
+    }
+
+    // رفع النسخة المدمجة النهائية إلى السحابة لتتطابق تماماً
+    await syncAllProgressToCloud();
   }
 }
