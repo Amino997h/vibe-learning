@@ -117,22 +117,35 @@ class UserProgressService {
     final allStations = StationsData.getStationsForLanguage(languageId);
     final completedList = prefs.getStringList('completed_stations_$languageId') ?? [];
 
-    String highestLevel = 'A1';
-    for (final s in allStations) {
-      if (completedList.contains(s.id)) {
-        highestLevel = s.level;
+    String currentLevel = 'A1';
+    if (allStations.isNotEmpty) {
+      // البحث عن أول محطة مفتوحة لم تُختم بعد — مستواها هو المستوى الفعلي الحالي للمستخدم
+      bool foundActive = false;
+      for (int i = 0; i < allStations.length; i++) {
+        final s = allStations[i];
+        final isCompleted = completedList.contains(s.id);
+        final isUnlocked = i == 0 || completedList.contains(allStations[i - 1].id);
+        if (!isCompleted && isUnlocked) {
+          currentLevel = s.level;
+          foundActive = true;
+          break;
+        }
+      }
+      if (!foundActive) {
+        // إذا خُتمت كل المحطات، نأخذ مستوى آخر محطة
+        currentLevel = allStations.last.level;
       }
     }
 
     // نحفظ المستوى الجديد
     final currentProg = await getProgress(languageId);
     final updated = LanguageProgress(
-      level: highestLevel,
+      level: currentLevel,
       totalAnswered: currentProg.totalAnswered,
       totalCorrect: currentProg.totalCorrect,
     );
     await prefs.setString('lang_prog_$languageId', jsonEncode(updated.toJson()));
-    return highestLevel;
+    return currentLevel;
   }
 
   // فحص هل المحطة مفتوحة:

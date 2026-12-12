@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/theme_provider.dart';
+import '../../services/locale_provider.dart';
 
 class BugTapExerciseWidget extends StatelessWidget {
   final List<String> lines;

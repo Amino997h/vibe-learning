@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/theme_provider.dart';
+import '../../services/locale_provider.dart';
 
 class TrueFalseExerciseWidget extends StatelessWidget {
   final bool isAnswered;
@@ -21,7 +22,12 @@ class TrueFalseExerciseWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = ThemeProvider.of(context).palette;
 
-    final opts = options.isNotEmpty ? options : ['كود سليم ✔️', 'كود خاطئ ❌'];
+    final opts = options.isNotEmpty
+        ? options
+        : [
+            LocaleProvider.of(context).t('كود سليم ✔️', 'Valid Code ✔️'),
+            LocaleProvider.of(context).t('كود خاطئ ❌', 'Buggy Code ❌'),
+          ];
 
     return Row(
       children: List.generate(opts.length, (idx) {

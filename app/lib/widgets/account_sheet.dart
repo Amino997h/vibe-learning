@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 import '../services/user_service.dart';
 import '../services/theme_provider.dart';
+import '../services/locale_provider.dart';
 import '../constants/app_constants.dart';
 
 class AccountSheet extends StatefulWidget {
@@ -189,7 +190,7 @@ class _AccountSheetState extends State<AccountSheet> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      'متصل بالسحابة',
+                      LocaleProvider.of(context).t('متصل بالسحابة', 'Cloud Connected'),
                       style: TextStyle(
                         color: palette.success,
                         fontSize: 11,
@@ -239,8 +240,8 @@ class _AccountSheetState extends State<AccountSheet> {
                   ),
                   child: _isProcessing
                       ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text(
-                          'تسجيل الخروج',
+                      : Text(
+                          LocaleProvider.of(context).t('تسجيل الخروج', 'Sign Out'),
                           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                         ),
                 ),
@@ -264,7 +265,7 @@ class _AccountSheetState extends State<AccountSheet> {
               ),
               const SizedBox(height: 18),
               Text(
-                'احفظ مستواك السحابي',
+                LocaleProvider.of(context).t('احفظ مستواك السحابي', 'Save Your Cloud Progress'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 20,
@@ -318,7 +319,7 @@ class _AccountSheetState extends State<AccountSheet> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'تسجيل الدخول عبر Google',
+                              LocaleProvider.of(context).t('تسجيل الدخول عبر Google', 'Sign in with Google'),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,

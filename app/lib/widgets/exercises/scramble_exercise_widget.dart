@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/theme_provider.dart';
+import '../../services/locale_provider.dart';
 
 class ScrambleExerciseWidget extends StatelessWidget {
   final List<String> options;
@@ -70,7 +71,10 @@ class ScrambleExerciseWidget extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 24),
                         alignment: Alignment.center,
                         child: Text(
-                          '// اضغط على الأسطر بالترتيب المنطقي لتجميع البرنامج',
+                          LocaleProvider.of(context).t(
+                            '// اضغط على الأسطر بالترتيب المنطقي لتجميع البرنامج',
+                            '// Tap lines in logical order to build the program',
+                          ),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: palette.textMuted,
@@ -160,7 +164,10 @@ class ScrambleExerciseWidget extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
-            'الأسطر المتاحة للاختيار:',
+            LocaleProvider.of(context).t(
+              'الأسطر المتاحة للاختيار:',
+              'Available lines:',
+            ),
             style: TextStyle(
               color: palette.textMuted,
               fontSize: 13,

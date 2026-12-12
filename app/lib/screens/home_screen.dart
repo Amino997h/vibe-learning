@@ -46,6 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final Map<String, List<String>> compMap = {};
     final Map<String, Map<String, int>> countsMap = {};
     for (final lang in AppConstants.languages) {
+      await UserProgressService.updateLanguageLevelBasedOnStations(lang.id);
       map[lang.id] = await UserProgressService.getProgress(lang.id);
       final completed = await UserProgressService.getCompletedStations(lang.id);
       compMap[lang.id] = completed;
