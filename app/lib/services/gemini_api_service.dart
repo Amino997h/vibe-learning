@@ -222,7 +222,40 @@ $roundPromptSection$langInstruction
     final completedTopics = completedStations.map((s) => s.title).join('، ');
     final currentTopic = "${currentStation.title}: ${currentStation.topicFocus}";
 
-    final prompt = '''
+    final prompt = isEnglish
+        ? '''
+You are an expert programming curriculum engineer designing a practical, fun "Hands-on Daily Coding Challenge".
+The learner must write a small program or function by hand.
+
+Learner Context:
+- Programming Language: ${language.name}
+- Level: $levelKey
+- Current Station: ${currentStation.id} (Level ${currentStation.level}, Lesson ${currentStation.order})
+- Focus: ${currentStation.topicFocus}
+
+CRITICAL RULES:
+1. Keep the challenge practical, realistic, and strictly within what the learner has studied up to this station.
+2. NEVER require concepts from future stations not yet studied.
+3. In "task", clearly specify variable names, conditions, and the EXACT literal output strings to print in each case (e.g. print 'Welcome to Wonderland' if age >= 12, else print 'Access Denied').
+4. In "outputExample", show the exact expected console output.
+5. ALL text fields ("title", "story", "task", "hints") MUST be written 100% in clear ENGLISH. ZERO Arabic characters allowed anywhere!
+6. "starterCode" must be valid ${language.name} code/comments in English only.
+
+Return ONLY raw JSON (no markdown fences):
+{
+  "title": "Short engaging English title",
+  "story": "Short realistic 1-2 line scenario in English",
+  "task": "Clear programming task with exact expected output strings",
+  "inputExample": "e.g. let age = 15; let hasGoldTicket = true;",
+  "outputExample": "Welcome to Wonderland",
+  "starterCode": "// Write your code here\\n",
+  "hints": [
+    "First helpful hint in English",
+    "Second hint in English"
+  ]
+}
+'''
+        : '''
 أنت مهندس مناهج برمجية وخبير في تصميم تحديات برمجية تفاعلية واقعية ومحفزة.
 المطلوب: إنشاء "تحدي اليوم البرمجي العملي" (Hands-on Daily Challenge) يطلب من المتعلم كتابة برنامج أو دالة بيده.
 
@@ -239,7 +272,7 @@ $roundPromptSection$langInstruction
    - يجب أن تشرح في حقل "task" المطلوب البرمجي بكل وضوح وتفصيل: اذكر أسماء المتغيرات المقترحة، والشروط بوضوح، **والنصوص الحرفية الدقيقة المطلوب طباعتها** في كل حالة (مثال: إذا كان العمر 12 أو أكثر اطبع بالضبط 'Welcome to Wonderland' وإذا لم يكن كذلك اطبع 'Access Denied').
    - في حقل "outputExample": اكتب بوضوح تام ما الذي يجب أن يظهر على الشاشة كمخرجات للبرنامج (مثلاً: Welcome to Wonderland).
 4. جميع الأكواد (starterCode وأي رموز داخل الكود) يجب أن تكون بالإنجليزية 100% بدون أي حرف عربي.
-5. ${isEnglish ? 'CRITICAL: All text fields (title, story, task, hints) MUST be written strictly in clear English (NOT Arabic).' : 'النصوص والشروحات والتلميحات باللغة العربية الواضحة والمشجعة.'}
+5. النصوص والشروحات والتلميحات باللغة العربية الواضحة والمشجعة.
 
 أرجع فقط كائن JSON خالصاً بهذا الشكل الدقيق بدون علامات ماركداون:
 {
